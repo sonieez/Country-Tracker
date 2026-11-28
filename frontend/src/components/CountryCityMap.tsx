@@ -196,6 +196,9 @@ export default function CountryCityMap({ code }: { code: string }) {
     setError(null);
   }
 
+  const visitedCities = cities.filter((c) => c.status === 'visited');
+  const wishlistCities = cities.filter((c) => c.status === 'wishlist');
+
   return (
     <section className="mt-8">
       <h2 className="text-xl font-bold mb-2">Cities</h2>
@@ -271,26 +274,44 @@ export default function CountryCityMap({ code }: { code: string }) {
       )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
-      {cities.length > 0 && (
-        <ul className="mt-3 space-y-1">
-          {cities.map((c) => (
-            <li key={c.id} className="flex items-center gap-2 text-sm">
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  background: COLORS[c.status],
-                  display: 'inline-block',
-                }}
-              />
-              <span className="flex-1">
-                {c.name} · {c.status === 'visited' ? 'Visited' : 'Want to go'}
-              </span>
-              <button onClick={() => remove(c.id)}>Delete</button>
-            </li>
+      {user && (
+        <div className="cities-cols">
+          {([
+            { title: 'Visited', status: 'visited', items: visitedCities },
+            { title: 'Want to go', status: 'wishlist', items: wishlistCities },
+          ] as const).map((col) => (
+            <div key={col.status} className="cities-col">
+              <h3 className="cities-col-title">
+                <span className="cities-dot" style={{ background: COLORS[col.status] }} />
+                {col.title} <small>({col.items.length})</small>
+              </h3>
+              {col.items.length === 0 ? (
+                <p className="cities-empty">No cities yet</p>
+              ) : (
+                <div className="cities-chips">
+                  {col.items.map((c) => (
+                    <span key={c.id} className="cities-chip" style={{ borderColor: COLORS[col.status] }}>
+                      <button
+                        type="button"
+                        onClick={() => setFlyTarget({ lat: c.lat, lng: c.lng })}
+                      >
+                        {c.name}
+                      </button>
+                      <button
+                        type="button"
+                        className="cities-chip-x"
+                        aria-label={`Delete ${c.name}`}
+                        onClick={() => remove(c.id)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </section>
   );

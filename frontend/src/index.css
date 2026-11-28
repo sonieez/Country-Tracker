@@ -476,4 +476,20 @@
     /* Country page location map */
   .locmap svg{max-height:360px}
   .locmap .land{pointer-events:none}
+
+  .cities-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 640px) { .cities-cols { grid-template-columns: 1fr; } }
+
+  .cities-col { border: 1px solid rgba(128,128,128,.35); border-radius: 16px; padding: 14px 16px; }
+  .cities-col-title { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 10px; }
+  .cities-col-title small { opacity: .6; font-weight: 400; }
+  .cities-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .cities-empty { opacity: .6; font-size: .9rem; }
+
+  .cities-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cities-chip { display: inline-flex; align-items: center; border: 1.5px solid; border-radius: 999px; overflow: hidden; }
+  .cities-chip button { background: none; border: 0; border-radius: 0; color: inherit; cursor: pointer; font: inherit; padding: 4px 12px; }
+  .cities-chip button:hover { background: rgba(128,128,128,.2); }
+  .cities-chip .cities-chip-x { opacity: .6; padding: 4px 10px; border-left: 1px solid rgba(128,128,128,.35); }
+  .cities-chip .cities-chip-x:hover { opacity: 1; }
 }
