@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Country } from "../types";
 import type { Person } from "../context/FollowContext";
-import RatingDots from "./RatingDots";
 import PersonRow from "./PersonRow";
+import ReviewCard from "./ReviewCard";
 
 export type PassportReview = {
   rating: number;
@@ -240,15 +240,13 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
               <>
                 <div className="hd"><h2>Reviews · {data.reviews.length}</h2></div>
                 {data.reviews.length === 0 ? (
-                  <div className="lempty">No reviews yet.</div>
+                  <p className="rv-empty">No reviews yet</p>
                 ) : (
-                  data.reviews.map((r) => (
-                    <div key={r.country.code} style={{ marginTop: 14 }}>
-                      <Link to={`/countries/${r.country.code}`}><b>{r.country.name}</b></Link>
-                      <RatingDots value={r.rating} />
-                      {r.text && <p>{r.text}</p>}
-                    </div>
-                  ))
+                  <div className="rv-list">
+                    {data.reviews.map((r) => (
+                      <ReviewCard key={r.country.code} review={r} />
+                    ))}
+                  </div>
                 )}
               </>
             )}

@@ -8,6 +8,7 @@ import AddToListButton from '../components/AddToListButton'
 import CountryPeople from '../components/CountryPeople'
 import CountryLocationMap from '../components/CountryLocationMap'
 import CountryCityMap from '../components/CountryCityMap'
+import { formatRating } from '../lib/format'
 
 
 export default function CountryPage() {
@@ -61,7 +62,7 @@ export default function CountryPage() {
               <span className="cd">{country.code}</span>
               <h1>{country.name}</h1>
               <span className="rate">
-                {country.average === null ? "No reviews yet" : country.average.toFixed(1) + " / 5"}
+                {country.average === null ? "No reviews yet" : formatRating(country.average) + " / 5"}
               </span>
             </div>
             <div className="stub">
@@ -74,7 +75,7 @@ export default function CountryPage() {
 
           <section className="box stats">
             <div><span>Rating</span><b className="r">
-              {country.average === null ? "No reviews yet" : country.average.toFixed(1) + " / 5"}  
+              {country.average === null ? "No reviews yet" : formatRating(country.average) + " / 5"}  
             </b></div>
             <div><span>Visited by</span><b>{country.visitedCount ?? "–"}</b></div>
             <div><span>Want to go</span><b>{country.wishlistCount ?? "–"}</b></div>
