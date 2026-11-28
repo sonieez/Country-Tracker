@@ -15,6 +15,8 @@ export default function Countries() {
   const [view, setView] = useState<"list" | "map">("list");
   const [activeCode, setActiveCode] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "visited" | "wishlist" | "none">('all');
+  const [mapShow, setMapShow] = useState({ visited: false, wishlist: false, none: false });
+  const [allCountries, setAllCountries] = useState<Country[]>([]);
   const { stamps } = useStamps();
 
   const PAGE_SIZE = 50;
@@ -36,6 +38,7 @@ export default function Countries() {
         const data = await api(path);
         if (!oldRequest) {
           setCountries(data);
+          if (!trimmed) setAllCountries(data);
         }
       } catch (err) {
         if (!oldRequest) {  
@@ -76,8 +79,20 @@ export default function Countries() {
     return b.name.localeCompare(a.name)
   });
 
-  const activeCountry  = countries.find((c) => c.code === activeCode);
+  const activeCountry = (allCountries.length ? allCountries : countries).find((c) => c.code === activeCode);
 
+  useEffect(() => {
+    if (view !== 'map') return;
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return;
+    const exact = countries.find((c) => c.name.toLowerCase() === q);
+    const pick = exact ?? (countries.length === 1 ? countries[0] : null);
+    if (pick) setActiveCode(pick.code);
+  }, [countries, searchInput, view]);
+
+  function toggleMap(key: 'visited' | 'wishlist' | 'none') {
+    setMapShow((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   return (
     <>
@@ -96,17 +111,33 @@ export default function Countries() {
         <button className={view === 'map' ? 'sel' : ''}  aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
       </div>
 
-      <select value={filter} className="pick" aria-label="Filter" onChange={(e) => setFilter(e.target.value as "all" | "visited" | "wishlist" | "none")}>
-        <option value="all">Filter: All</option>
-        <option value="visited">Filter: Visited</option>
-        <option value="wishlist">Filter: Wishlist</option>
-        <option value="none">Filter: Not stamped</option>
-      </select>
+      {view === 'list' ? (
+        <>
+          <select value={filter} className="pick" aria-label="Filter" onChange={(e) => setFilter(e.target.value as "all" | "visited" | "wishlist" | "none")}>
+            <option value="all">Filter: All</option>
+            <option value="visited">Filter: Visited</option>
+            <option value="wishlist">Filter: Wishlist</option>
+            <option value="none">Filter: Not stamped</option>
+          </select>
 
-      <select value={sort} className="pick" aria-label="Sort" onChange={(e) => setSort(e.target.value as "az" | "za")}>
-        <option value="az">Sort: A–Z</option>
-        <option value="za">Sort: Z–A</option>
-      </select>
+          <select value={sort} className="pick" aria-label="Sort" onChange={(e) => setSort(e.target.value as "az" | "za")}>
+            <option value="az">Sort: A–Z</option>
+            <option value="za">Sort: Z–A</option>
+          </select>
+        </>
+      ) : (
+        <div className="map-legend" role="group" aria-label="Map highlights">
+          <button type="button" className={`legend-btn ${mapShow.visited ? 'on' : ''}`} aria-pressed={mapShow.visited} onClick={() => toggleMap('visited')}>
+            <i style={{ background: '#e11d48' }} /> Visited
+          </button>
+          <button type="button" className={`legend-btn ${mapShow.wishlist ? 'on' : ''}`} aria-pressed={mapShow.wishlist} onClick={() => toggleMap('wishlist')}>
+            <i style={{ background: '#f59e0b' }} /> Wishlist
+          </button>
+          <button type="button" className={`legend-btn ${mapShow.none ? 'on' : ''}`} aria-pressed={mapShow.none} onClick={() => toggleMap('none')}>
+            <i className="hollow" /> Not stamped
+          </button>
+        </div>
+      )}
       </div>
 
       {loading ? <p>Loading...</p> : error ? <p>{error}</p> :
@@ -127,9 +158,21 @@ export default function Countries() {
             )}
           </>) :
         <div className="mapw">
-          <WorldMap activeCode={activeCode} onSelect={setActiveCode} />
+          <WorldMap activeCode={activeCode} onSelect={setActiveCode} show={mapShow} />
           <aside className="box side">
             {activeCountry ? <TicketCard country={activeCountry} /> : <small>Select a country to preview it.</small>}
+            {searchInput.trim() && countries.length > 1 && (
+              <div className="map-matches">
+                <small>Matches</small>
+                <div>
+                  {countries.slice(0, 8).map((c) => (
+                    <button key={c.code} type="button" onClick={() => setActiveCode(c.code)}>
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       }
