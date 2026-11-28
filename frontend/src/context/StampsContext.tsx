@@ -8,9 +8,14 @@ type StampMap = Record<string, CountryStatus>
 type StampContextValue = {
   stamps: StampMap
   cycleStamp: (code: string) => Promise<void>
+  setStamp: (code: string, status: CountryStatus | "none") => Promise<boolean>
 }
 
-const StampsContext = createContext<StampContextValue>({stamps: {}, cycleStamp: async () => {}})
+const StampsContext = createContext<StampContextValue>({
+  stamps: {},
+  cycleStamp: async () => {},
+  setStamp: async () => false,
+})
 
 function nextStatus(currentStatus: CountryStatus | undefined): CountryStatus | "none" {
   switch (currentStatus) {
@@ -48,7 +53,7 @@ export function StampsProvider({ children }: {children: ReactNode}) {
         }
         if (oldRequest) return;
 
-        setAllStamps(convertedStamps);        
+        setAllStamps(convertedStamps);
       } catch(err) {
         console.error(err);
       }
@@ -59,16 +64,16 @@ export function StampsProvider({ children }: {children: ReactNode}) {
     return () => {oldRequest = true;}
   }, [user?.id])
 
-  async function cycleStamp(code: string) {
+  // Konkret status təyin edir (optimistic + xəta olsa geri qaytarır). Uğurlu olsa true.
+  async function setStamp(code: string, newStatus: CountryStatus | "none"): Promise<boolean> {
     if (!user) {
       openSignIn();
-      return;
+      return false;
     }
-    if (pending.current.has(code)) return;
+    if (pending.current.has(code)) return false;
     pending.current.add(code);
 
     const oldStatus = allStamps[code];
-    const newStatus = nextStatus(oldStatus);
 
     setAllStamps((prev) => {
       const next = { ...prev };
@@ -86,6 +91,7 @@ export function StampsProvider({ children }: {children: ReactNode}) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
+      return true;
     } catch (err) {
       console.error(err);
       setAllStamps((prev) => {
@@ -97,13 +103,18 @@ export function StampsProvider({ children }: {children: ReactNode}) {
         }
         return next;
       });
+      return false;
     } finally {
       pending.current.delete(code);
     }
   }
 
+  async function cycleStamp(code: string) {
+    await setStamp(code, nextStatus(allStamps[code]));
+  }
+
   return(
-    <StampsContext.Provider value={{stamps: allStamps, cycleStamp: cycleStamp}}>
+    <StampsContext.Provider value={{ stamps: allStamps, cycleStamp, setStamp }}>
       {children}
     </StampsContext.Provider>
   )

@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Country } from "../types";
 import type { Person } from "../context/FollowContext";
+import { useStamps } from "../context/StampsContext";
 import PersonRow from "./PersonRow";
 import ReviewCard from "./ReviewCard";
+import AddCountryPicker from "./AddCountryPicker";
 
 export type PassportReview = {
   rating: number;
@@ -108,6 +110,36 @@ function PublicLists({ userId }: { userId: string }) {
 
 export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const [tab, setTab] = useState<Tab>("Stamps");
+  const { setStamp } = useStamps();
+
+  // Lokal nüsxələr: öz profilində ölkə əlavə edəndə dərhal yenilənir
+  const [visited, setVisited] = useState<Country[]>(data.visited);
+  const [wishlist, setWishlist] = useState<Country[]>(data.wishlist);
+  const [adding, setAdding] = useState<"visited" | "wishlist" | null>(null);
+
+  useEffect(() => {
+    setVisited(data.visited);
+    setWishlist(data.wishlist);
+  }, [data.visited, data.wishlist]);
+
+  // Tab dəyişəndə picker bağlanır
+  useEffect(() => {
+    setAdding(null);
+  }, [tab]);
+
+  async function addCountry(country: Country, status: "visited" | "wishlist"): Promise<boolean> {
+    const ok = await setStamp(country.code, status);
+    if (!ok) return false;
+
+    if (status === "visited") {
+      setVisited((prev) => [...prev.filter((c) => c.code !== country.code), country]);
+      setWishlist((prev) => prev.filter((c) => c.code !== country.code));
+    } else {
+      setWishlist((prev) => [...prev.filter((c) => c.code !== country.code), country]);
+      setVisited((prev) => prev.filter((c) => c.code !== country.code));
+    }
+    return true;
+  }
 
   const followers = usePeople(data.user.id, "followers", tab === "Followers", data.followersCount);
   const followingList = usePeople(data.user.id, "following", tab === "Following", data.followingCount);
@@ -115,7 +147,7 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const nameLine = (data.user.displayName ?? "TRAVELER").toUpperCase().replace(/[^A-Z]+/g, "<");
   const passportNo = "SZ" + data.user.id.replace(/[^0-9a-z]/gi, "").slice(0, 8).toUpperCase();
   const mrz1 = ("P<STZ<<" + nameLine).padEnd(44, "<").slice(0, 44);
-  const mrz2 = (passportNo + "<STZ<" + data.visited.length + "<250").padEnd(44, "<").slice(0, 44);
+  const mrz2 = (passportNo + "<STZ<" + visited.length + "<250").padEnd(44, "<").slice(0, 44);
 
   return (
     <section className="pz">
@@ -142,16 +174,16 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
           <div className="pstats">
             <div className="pbig">
               <div>
-                <b>{data.visited.length}</b>
+                <b>{visited.length}</b>
                 <span>/ 250 STAMPS</span>
               </div>
               <div className="pbar">
-                <i style={{ width: `${(data.visited.length / 250) * 100}%` }} />
+                <i style={{ width: `${(visited.length / 250) * 100}%` }} />
               </div>
             </div>
 
             <div className="pmini">
-              <div><b>{data.wishlist.length}</b><span>WISHLIST</span></div>
+              <div><b>{wishlist.length}</b><span>WISHLIST</span></div>
               <div><b>{data.reviews.length}</b><span>REVIEWS</span></div>
             </div>
 
@@ -179,38 +211,58 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
           <div className="pbody">
             {tab === "Stamps" ? (
               <>
-                <div className="hd"><h2>Visited · {data.visited.length}</h2></div>
-                {data.visited.length === 0 && !isOwn ? (
+                <div className="hd"><h2>Visited · {visited.length}</h2></div>
+                {isOwn && adding === "visited" && (
+                  <AddCountryPicker
+                    status="visited"
+                    onPick={(c) => addCountry(c, "visited")}
+                    onClose={() => setAdding(null)}
+                  />
+                )}
+                {visited.length === 0 && !isOwn ? (
                   <div className="lempty">No stamps yet.</div>
                 ) : (
                   <div className="sg">
-                    {data.visited.map((c) => (
+                    {visited.map((c) => (
                       <div key={c.code}>
                         <Link className="stamp" to={`/countries/${c.code}`}>{c.code}</Link>
                         {c.name}
                       </div>
                     ))}
-                    {isOwn && (
-                      <div><Link className="stamp add" to="/countries">+</Link>Add a stamp</div>
+                    {isOwn && adding !== "visited" && (
+                      <div>
+                        <a className="stamp add" role="button" onClick={() => setAdding("visited")}>+</a>
+                        Add country
+                      </div>
                     )}
                   </div>
                 )}
               </>
             ) : tab === "Wishlist" ? (
               <>
-                <div className="hd"><h2>Wishlist · {data.wishlist.length}</h2></div>
-                {data.wishlist.length === 0 && !isOwn ? (
+                <div className="hd"><h2>Wishlist · {wishlist.length}</h2></div>
+                {isOwn && adding === "wishlist" && (
+                  <AddCountryPicker
+                    status="wishlist"
+                    onPick={(c) => addCountry(c, "wishlist")}
+                    onClose={() => setAdding(null)}
+                  />
+                )}
+                {wishlist.length === 0 && !isOwn ? (
                   <div className="lempty">Wishlist is empty.</div>
                 ) : (
                   <div className="sg">
-                    {data.wishlist.map((c) => (
+                    {wishlist.map((c) => (
                       <div key={c.code}>
                         <Link className="stamp wish" to={`/countries/${c.code}`}>{c.code}</Link>
                         {c.name}
                       </div>
                     ))}
-                    {isOwn && (
-                      <div><Link className="stamp add" to="/countries">+</Link>Add a stamp</div>
+                    {isOwn && adding !== "wishlist" && (
+                      <div>
+                        <a className="stamp add" role="button" onClick={() => setAdding("wishlist")}>+</a>
+                        Add country
+                      </div>
                     )}
                   </div>
                 )}
