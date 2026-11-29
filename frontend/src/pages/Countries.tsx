@@ -7,11 +7,21 @@ import WorldMap from "../components/WorldMap";
 import { useStamps } from "../context/StampsContext";
 import type { Country } from "../types";
 
+// Axtarış üçün: kiçik hərf, diakritiklər (ö, ü, ç, ş, ğ) silinir, ə -> e, ı -> i
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ə/g, "e")
+    .replace(/ı/g, "i");
+}
+
 export default function Countries() {
   const { t, i18n } = useTranslation();
   const cn = useCountryName();
 
-  const [countries, setCountries] = useState<Country[]>([]);
+  const [allCountries, setAllCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
@@ -20,7 +30,6 @@ export default function Countries() {
   const [activeCode, setActiveCode] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "visited" | "wishlist" | "none">('all');
   const [mapShow, setMapShow] = useState({ visited: false, wishlist: false, none: false });
-  const [allCountries, setAllCountries] = useState<Country[]>([]);
   const { stamps } = useStamps();
 
   const PAGE_SIZE = 50;
@@ -31,26 +40,20 @@ export default function Countries() {
     setVisibleCount(PAGE_SIZE);
   }, [searchInput, filter, sort]);
 
+  // Bütün ölkələr bir dəfə yüklənir, axtarış brauzerdə aparılır
   useEffect(() => {
     let oldRequest = false;
 
     async function getCountries() {
-      try{
+      try {
         setError(null);
-        const trimmed = searchInput.trim()
-        const path = trimmed ? `/countries?search=${encodeURIComponent(trimmed)}` : '/countries';
-        const data = await api(path);
+        const data = await api('/countries');
         if (!oldRequest) {
-          setCountries(data);
-          if (!trimmed) setAllCountries(data);
+          setAllCountries(data);
         }
       } catch (err) {
         if (!oldRequest) {
-          if (err instanceof Error){
-            setError(err.message);
-          } else {
-            setError(t('common.somethingWrong'))
-          }
+          setError(err instanceof Error ? err.message : t('common.somethingWrong'));
         }
       } finally {
         if (!oldRequest) {
@@ -59,8 +62,16 @@ export default function Countries() {
       }
     }
     getCountries();
-    return () => {oldRequest = true;}
-  }, [searchInput])
+    return () => { oldRequest = true; };
+  }, [])
+
+  // həm ingiliscə, həm seçilmiş dildəki ada görə axtarır
+  const q = normalize(searchInput.trim());
+  const countries = q
+    ? allCountries.filter(
+        (c) => normalize(c.name).includes(q) || normalize(cn(c.code, c.name)).includes(q)
+      )
+    : allCountries;
 
   const filteredCountries = countries.filter((c) => {
     const countryStatus = stamps[c.code];
@@ -86,16 +97,18 @@ export default function Countries() {
     return bn.localeCompare(an, i18n.language);
   });
 
-  const activeCountry = (allCountries.length ? allCountries : countries).find((c) => c.code === activeCode);
+  const activeCountry = allCountries.find((c) => c.code === activeCode);
 
+  // Xəritə görünüşündə dəqiq uyğunluq və ya tək nəticə avtomatik seçilir
   useEffect(() => {
     if (view !== 'map') return;
-    const q = searchInput.trim().toLowerCase();
     if (!q) return;
-    const exact = countries.find((c) => c.name.toLowerCase() === q);
+    const exact = countries.find(
+      (c) => normalize(c.name) === q || normalize(cn(c.code, c.name)) === q
+    );
     const pick = exact ?? (countries.length === 1 ? countries[0] : null);
     if (pick) setActiveCode(pick.code);
-  }, [countries, searchInput, view]);
+  }, [searchInput, view, allCountries, i18n.language]);
 
   function toggleMap(key: 'visited' | 'wishlist' | 'none') {
     setMapShow((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -168,7 +181,7 @@ export default function Countries() {
           <WorldMap activeCode={activeCode} onSelect={setActiveCode} show={mapShow} />
           <aside className="box side">
             {activeCountry ? <TicketCard country={activeCountry} /> : <small>{t('countries.selectPreview')}</small>}
-            {searchInput.trim() && countries.length > 1 && (
+            {q && countries.length > 1 && (
               <div className="map-matches">
                 <small>{t('countries.matches')}</small>
                 <div>
