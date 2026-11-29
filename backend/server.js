@@ -26,6 +26,14 @@ app.use(
   })
 );
 
+// Adında :code olan bütün marşrutlar üçün: 2 hərf yoxlaması + böyük hərf
+app.param("code", (req, res, next, value) => {
+  if (!/^[A-Za-z]{2}$/.test(value)) {
+    return res.status(400).json({ message: "Invalid country code" });
+  }
+  req.params.code = value.toUpperCase();
+  next();
+});
 
 app.get('/', (req, res) => {
   res.send("hello")
