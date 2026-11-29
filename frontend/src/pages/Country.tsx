@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import StampButton from '../components/StampButton'
 import type { Country } from '../types'
@@ -9,9 +10,12 @@ import CountryPeople from '../components/CountryPeople'
 import CountryLocationMap from '../components/CountryLocationMap'
 import CountryCityMap from '../components/CountryCityMap'
 import { formatRating } from '../lib/format'
+import { useCountryName } from '../lib/countryName'
 
 
 export default function CountryPage() {
+  const { t } = useTranslation();
+  const cn = useCountryName();
   const [country, setCountry] = useState<Country | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,11 +36,11 @@ export default function CountryPage() {
           setCountry(data);
         }
       } catch(err) {
-        if (!oldRequest) {  
+        if (!oldRequest) {
           if (err instanceof Error){
             setError(err.message);
           } else {
-            setError("Something went wrong")
+            setError(t('common.somethingWrong'))
           }
         }
       } finally {
@@ -49,41 +53,40 @@ export default function CountryPage() {
     return () => {oldRequest = true;}
   }, [code, reloadkey])
 
+  const name = country ? cn(country.code, country.name) : "";
+  const ratingText = country && country.average !== null
+    ? formatRating(country.average) + " / 5"
+    : t('ticket.noReviews');
+
   return (
-    loading && !country ? <p>Loading...</p> : error ? <p>{error}</p> : !country ? "Country not found" : (
+    loading && !country ? <p>{t('common.loading')}</p> : error ? <p>{error}</p> : !country ? t('country.notFound') : (
       <>
         <div className="ch">
           <section className="tk big">
             <div className="fb">
-              <img src={country.flag} alt={`Flag of ${country.name}`} />
+              <img src={country.flag} alt={t('ticket.flagOf', { name })} />
             </div>
             <div className="mid">
-              <span className="tg">COUNTRY PASS</span>
+              <span className="tg">{t('ticket.tag')}</span>
               <span className="cd">{country.code}</span>
-              <h1>{country.name}</h1>
-              <span className="rate">
-                {country.average === null ? "No reviews yet" : formatRating(country.average) + " / 5"}
-              </span>
+              <h1>{name}</h1>
+              <span className="rate">{ratingText}</span>
             </div>
             <div className="stub">
-              <StampButton code={country.code} name={country.name} />
+              <StampButton code={country.code} name={name} />
               <AddToListButton code={country.code} />
             </div>
           </section>
 
-          
-
           <section className="box stats">
-            <div><span>Rating</span><b className="r">
-              {country.average === null ? "No reviews yet" : formatRating(country.average) + " / 5"}  
-            </b></div>
-            <div><span>Visited by</span><b>{country.visitedCount ?? "–"}</b></div>
-            <div><span>Want to go</span><b>{country.wishlistCount ?? "–"}</b></div>
+            <div><span>{t('country.rating')}</span><b className="r">{ratingText}</b></div>
+            <div><span>{t('country.visitedBy')}</span><b>{country.visitedCount ?? "–"}</b></div>
+            <div><span>{t('country.wantToGo')}</span><b>{country.wishlistCount ?? "–"}</b></div>
           </section>
 
         </div>
 
-        <div className="hd"><h2>Where is {country.name}?</h2></div>
+        <div className="hd"><h2>{t('country.whereIs', { name })}</h2></div>
         <CountryLocationMap code={country.code} />
 
         <CountryPeople

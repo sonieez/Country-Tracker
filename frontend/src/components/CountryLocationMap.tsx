@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
+import { useTranslation } from "react-i18next";
 
 type Pt = [number, number];
 type Ring = Pt[];
@@ -58,6 +59,7 @@ function viewFor(geo: GeoData, code: string): { center: Pt; zoom: number } | nul
 }
 
 export default function CountryLocationMap({ code }: { code: string }) {
+  const { t } = useTranslation();
   const [geo, setGeo] = useState<GeoData | null>(geoCache);
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export default function CountryLocationMap({ code }: { code: string }) {
   if (!geo) {
     return (
       <div className="box mapbox locmap" style={{ minHeight: 200, display: "grid", placeItems: "center" }}>
-        <small>Loading map...</small>
+        <small>{t('common.loadingMap')}</small>
       </div>
     );
   }

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 type SignInModalProps = {
   open: boolean
   onClose: () => void
@@ -5,6 +7,8 @@ type SignInModalProps = {
 }
 
 export default function SignInModal({ open, onClose, onSignIn }: SignInModalProps) {
+  const { t } = useTranslation()
+
   if (!open) return null
 
   return (
@@ -16,15 +20,15 @@ export default function SignInModal({ open, onClose, onSignIn }: SignInModalProp
         className="box w-full max-w-sm p-8 text-center"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="mb-2 text-2xl font-bold">Sign in to StampZ</h2>
+        <h2 className="mb-2 text-2xl font-bold">{t('signin.title')}</h2>
         <p className="mb-6 opacity-70">
-          Stamp countries, build your wishlist and connect with other travelers.
+          {t('signin.text')}
         </p>
         <button className="fill w-full" onClick={onSignIn}>
-          Continue with Google
+          {t('signin.google')}
         </button>
         <button className="mt-3 w-full opacity-70" onClick={onClose}>
-          Not now
+          {t('signin.later')}
         </button>
       </div>
     </div>

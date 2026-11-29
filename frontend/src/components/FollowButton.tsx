@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { useFollow } from "../context/FollowContext";
 import type { Person } from "../context/FollowContext";
@@ -9,6 +10,7 @@ export default function FollowButton({
   person: Person;
   onChange?: () => void;
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { isFollowing, toggleFollow } = useFollow();
 
@@ -23,7 +25,7 @@ export default function FollowButton({
 
   return (
     <button className={"sm" + (on ? " on" : "")} onClick={handleClick}>
-      {on ? "Following" : "Follow"}
+      {on ? t("follow.following") : t("follow.follow")}
     </button>
   );
 }

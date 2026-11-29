@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
+import { useCountryName } from "../lib/countryName";
 import TicketCard from "../components/TicketCard";
 import WorldMap from "../components/WorldMap";
 import { useStamps } from "../context/StampsContext";
 import type { Country } from "../types";
 
 export default function Countries() {
-  
+  const { t, i18n } = useTranslation();
+  const cn = useCountryName();
+
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +30,7 @@ export default function Countries() {
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [searchInput, filter, sort]);
-  
+
   useEffect(() => {
     let oldRequest = false;
 
@@ -41,11 +45,11 @@ export default function Countries() {
           if (!trimmed) setAllCountries(data);
         }
       } catch (err) {
-        if (!oldRequest) {  
+        if (!oldRequest) {
           if (err instanceof Error){
             setError(err.message);
           } else {
-            setError("Something went wrong")
+            setError(t('common.somethingWrong'))
           }
         }
       } finally {
@@ -72,11 +76,14 @@ export default function Countries() {
     }
   })
 
+  // Sıralama seçilmiş dilin ölkə adlarına görə aparılır
   const sortedCountries = [...filteredCountries].sort((a, b) => {
+    const an = cn(a.code, a.name);
+    const bn = cn(b.code, b.name);
     if (sort === 'az') {
-      return a.name.localeCompare(b.name);
-    } 
-    return b.name.localeCompare(a.name)
+      return an.localeCompare(bn, i18n.language);
+    }
+    return bn.localeCompare(an, i18n.language);
   });
 
   const activeCountry = (allCountries.length ? allCountries : countries).find((c) => c.code === activeCode);
@@ -96,52 +103,52 @@ export default function Countries() {
 
   return (
     <>
-      <h2 className="s">Countries</h2>
+      <h2 className="s">{t('countries.title')}</h2>
       <div className="tb">
         <input
           className="search"
-          placeholder="Search countries..."
+          placeholder={t('countries.searchPlaceholder')}
           type="text"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
-      
-      <div className="seg2" role="group" aria-label="View">
-        <button className={view === 'list' ? 'sel' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
-        <button className={view === 'map' ? 'sel' : ''}  aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
+
+      <div className="seg2" role="group" aria-label={t('countries.viewLabel')}>
+        <button className={view === 'list' ? 'sel' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>{t('countries.list')}</button>
+        <button className={view === 'map' ? 'sel' : ''}  aria-pressed={view === 'map'} onClick={() => setView('map')}>{t('countries.map')}</button>
       </div>
 
       {view === 'list' ? (
         <>
-          <select value={filter} className="pick" aria-label="Filter" onChange={(e) => setFilter(e.target.value as "all" | "visited" | "wishlist" | "none")}>
-            <option value="all">Filter: All</option>
-            <option value="visited">Filter: Visited</option>
-            <option value="wishlist">Filter: Wishlist</option>
-            <option value="none">Filter: Not stamped</option>
+          <select value={filter} className="pick" aria-label={t('countries.filterLabel')} onChange={(e) => setFilter(e.target.value as "all" | "visited" | "wishlist" | "none")}>
+            <option value="all">{t('countries.filterAll')}</option>
+            <option value="visited">{t('countries.filterVisited')}</option>
+            <option value="wishlist">{t('countries.filterWishlist')}</option>
+            <option value="none">{t('countries.filterNone')}</option>
           </select>
 
-          <select value={sort} className="pick" aria-label="Sort" onChange={(e) => setSort(e.target.value as "az" | "za")}>
-            <option value="az">Sort: A–Z</option>
-            <option value="za">Sort: Z–A</option>
+          <select value={sort} className="pick" aria-label={t('countries.sortLabel')} onChange={(e) => setSort(e.target.value as "az" | "za")}>
+            <option value="az">{t('countries.sortAz')}</option>
+            <option value="za">{t('countries.sortZa')}</option>
           </select>
         </>
       ) : (
-        <div className="map-legend" role="group" aria-label="Map highlights">
+        <div className="map-legend" role="group" aria-label={t('countries.mapHighlights')}>
           <button type="button" className={`legend-btn ${mapShow.visited ? 'on' : ''}`} aria-pressed={mapShow.visited} onClick={() => toggleMap('visited')}>
-            <i style={{ background: '#e11d48' }} /> Visited
+            <i style={{ background: '#e11d48' }} /> {t('countries.visited')}
           </button>
           <button type="button" className={`legend-btn ${mapShow.wishlist ? 'on' : ''}`} aria-pressed={mapShow.wishlist} onClick={() => toggleMap('wishlist')}>
-            <i style={{ background: '#f59e0b' }} /> Wishlist
+            <i style={{ background: '#f59e0b' }} /> {t('countries.wishlist')}
           </button>
           <button type="button" className={`legend-btn ${mapShow.none ? 'on' : ''}`} aria-pressed={mapShow.none} onClick={() => toggleMap('none')}>
-            <i className="hollow" /> Not stamped
+            <i className="hollow" /> {t('countries.notStamped')}
           </button>
         </div>
       )}
       </div>
 
-      {loading ? <p>Loading...</p> : error ? <p>{error}</p> :
-        view === 'list' ? (sortedCountries.length === 0 ? <p>No countries match</p> :
+      {loading ? <p>{t('common.loading')}</p> : error ? <p>{error}</p> :
+        view === 'list' ? (sortedCountries.length === 0 ? <p>{t('countries.noMatch')}</p> :
           <>
             <div className="tks" style={{ marginTop: 16 }}>
               {sortedCountries.slice(0, visibleCount).map((c) => (
@@ -153,21 +160,21 @@ export default function Countries() {
                 style={{ display: 'block', margin: '24px auto' }}
                 onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
               >
-                Show more ({sortedCountries.length - visibleCount} left)
+                {t('countries.showMore', { count: sortedCountries.length - visibleCount })}
               </button>
             )}
           </>) :
         <div className="mapw">
           <WorldMap activeCode={activeCode} onSelect={setActiveCode} show={mapShow} />
           <aside className="box side">
-            {activeCountry ? <TicketCard country={activeCountry} /> : <small>Select a country to preview it.</small>}
+            {activeCountry ? <TicketCard country={activeCountry} /> : <small>{t('countries.selectPreview')}</small>}
             {searchInput.trim() && countries.length > 1 && (
               <div className="map-matches">
-                <small>Matches</small>
+                <small>{t('countries.matches')}</small>
                 <div>
                   {countries.slice(0, 8).map((c) => (
                     <button key={c.code} type="button" onClick={() => setActiveCode(c.code)}>
-                      {c.name}
+                      {cn(c.code, c.name)}
                     </button>
                   ))}
                 </div>

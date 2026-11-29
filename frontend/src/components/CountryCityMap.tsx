@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, GeoJSON, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { api } from '../lib/api';            
+import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 type Status = 'visited' | 'wishlist';
@@ -49,6 +50,7 @@ function FlyTo({ target }: { target: Picked | null }) {
 type SearchResult = { lat: string; lon: string; name: string; display_name: string };
 
 export default function CountryCityMap({ code }: { code: string }) {
+  const { t, i18n } = useTranslation();
   const { user, openSignIn } = useAuth();
   const [feature, setFeature] = useState<any>(null);
   const [cities, setCities] = useState<City[]>([]);
@@ -65,6 +67,8 @@ export default function CountryCityMap({ code }: { code: string }) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [flyTarget, setFlyTarget] = useState<Picked | null>(null);
+
+  const lang = i18n.language.startsWith('az') ? 'az' : 'en';
 
   // Ölkənin sərhədi
   useEffect(() => {
@@ -110,22 +114,22 @@ export default function CountryCityMap({ code }: { code: string }) {
     setLookingUp(true);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=en`
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=${lang}`
       );
       const data = await res.json();
       if (myId !== lookupId.current) return; // köhnə sorğu
       if (data.error || !data.address) {
-        setError('No place found here. Click closer to a city.');
+        setError(t('cities.noPlaceHere'));
         return;
       }
       if (data.address.country_code?.toUpperCase() !== code) {
-        setError('This point is outside the country. Click inside it.');
+        setError(t('cities.outside'));
         return;
       }
       const a = data.address;
       setName(a.city || a.town || a.village || a.municipality || a.county || a.state || '');
     } catch {
-      if (myId === lookupId.current) setError('Could not get the place name. Type it manually.');
+      if (myId === lookupId.current) setError(t('cities.lookupFailed'));
     } finally {
       if (myId === lookupId.current) setLookingUp(false);
     }
@@ -145,7 +149,7 @@ export default function CountryCityMap({ code }: { code: string }) {
       setName('');
       setReloadKey((k) => k + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save');
+      setError(err instanceof Error ? err.message : t('cities.couldNotSave'));
     } finally {
       setSaving(false);
     }
@@ -156,7 +160,7 @@ export default function CountryCityMap({ code }: { code: string }) {
       await api(`/cities/${id}`, { method: 'DELETE' });
       setReloadKey((k) => k + 1);
     } catch {
-      setError('Could not delete');
+      setError(t('cities.couldNotDelete'));
     }
   }
 
@@ -168,13 +172,13 @@ export default function CountryCityMap({ code }: { code: string }) {
     setError(null);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=${code.toLowerCase()}&limit=5&accept-language=en`
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=${code.toLowerCase()}&limit=5&accept-language=${lang}`
       );
       const data: SearchResult[] = await res.json();
       setResults(data);
-      if (data.length === 0) setError('No place found in this country.');
+      if (data.length === 0) setError(t('cities.noPlaceCountry'));
     } catch {
-      setError('Search failed. Try again.');
+      setError(t('cities.searchFailed'));
     } finally {
       setSearching(false);
     }
@@ -201,20 +205,20 @@ export default function CountryCityMap({ code }: { code: string }) {
 
   return (
     <section className="mt-8">
-      <h2 className="text-xl font-bold mb-2">Cities</h2>
+      <h2 className="text-xl font-bold mb-2">{t('cities.title')}</h2>
       <p className="text-sm opacity-70 mb-3">
-        Click on the map to mark a city you visited or want to visit.
+        {t('cities.hint')}
       </p>
 
       <form onSubmit={handleSearch} className="mb-3 flex gap-2">
         <input
           className="border rounded px-2 py-1 flex-1"
-          placeholder="Search a city (e.g. Tartu)"
+          placeholder={t('cities.searchPlaceholder')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button type="submit" disabled={searching}>
-          {searching ? 'Searching…' : 'Search'}
+          {searching ? t('cities.searching') : t('cities.search')}
         </button>
       </form>
       {results.length > 0 && (
@@ -258,18 +262,18 @@ export default function CountryCityMap({ code }: { code: string }) {
         <div className="mt-3 p-3 rounded-xl border flex flex-wrap items-center gap-2">
           <input
             className="border rounded px-2 py-1 flex-1 min-w-40"
-            placeholder={lookingUp ? 'Finding city…' : 'City name'}
+            placeholder={lookingUp ? t('cities.findingCity') : t('cities.cityName')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
           />
           <button disabled={saving || lookingUp || !name.trim()} onClick={() => save('visited')}>
-            Visited
+            {t('cities.visited')}
           </button>
           <button disabled={saving || lookingUp || !name.trim()} onClick={() => save('wishlist')}>
-            Want to go
+            {t('cities.wantToGo')}
           </button>
-          <button onClick={() => setPicked(null)}>Cancel</button>
+          <button onClick={() => setPicked(null)}>{t('cities.cancel')}</button>
         </div>
       )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
@@ -277,8 +281,8 @@ export default function CountryCityMap({ code }: { code: string }) {
       {user && (
         <div className="cities-cols">
           {([
-            { title: 'Visited', status: 'visited', items: visitedCities },
-            { title: 'Want to go', status: 'wishlist', items: wishlistCities },
+            { title: t('cities.visited'), status: 'visited', items: visitedCities },
+            { title: t('cities.wantToGo'), status: 'wishlist', items: wishlistCities },
           ] as const).map((col) => (
             <div key={col.status} className="cities-col">
               <h3 className="cities-col-title">
@@ -286,7 +290,7 @@ export default function CountryCityMap({ code }: { code: string }) {
                 {col.title} <small>({col.items.length})</small>
               </h3>
               {col.items.length === 0 ? (
-                <p className="cities-empty">No cities yet</p>
+                <p className="cities-empty">{t('cities.noCities')}</p>
               ) : (
                 <div className="cities-chips">
                   {col.items.map((c) => (
@@ -300,7 +304,7 @@ export default function CountryCityMap({ code }: { code: string }) {
                       <button
                         type="button"
                         className="cities-chip-x"
-                        aria-label={`Delete ${c.name}`}
+                        aria-label={t('cities.deleteAria', { name: c.name })}
                         onClick={() => remove(c.id)}
                       >
                         ×

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import type { ListData } from "./ListsTab";
 
 export default function AddToListButton({ code }: { code: string }) {
+  const { t } = useTranslation();
   const { user, openSignIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<ListData[]>([]);
@@ -39,7 +41,7 @@ export default function AddToListButton({ code }: { code: string }) {
       const data = await api("/me/lists");
       setLists(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t('common.somethingWrong'));
     }
   }
 
@@ -70,7 +72,7 @@ export default function AddToListButton({ code }: { code: string }) {
       });
       await loadLists();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t('common.somethingWrong'));
     } finally {
       setBusyId(null);
     }
@@ -79,17 +81,17 @@ export default function AddToListButton({ code }: { code: string }) {
   return (
     <div className="dd" ref={rootRef}>
       <button className="sm" onClick={handleToggleMenu} aria-expanded={open}>
-        + Add to list
+        {t('addToList.button')}
       </button>
 
       {open && (
         <div className="box ddm">
-          <div className="ddt">ADD TO LIST</div>
+          <div className="ddt">{t('addToList.title')}</div>
 
           {loading ? (
-            <p className="ddmsg">Loading...</p>
+            <p className="ddmsg">{t('common.loading')}</p>
           ) : lists.length === 0 ? (
-            <p className="ddmsg">No lists yet.</p>
+            <p className="ddmsg">{t('addToList.none')}</p>
           ) : (
             lists.map((list) => {
               const inList = list.countries.some((c) => c.code === code);
@@ -111,7 +113,7 @@ export default function AddToListButton({ code }: { code: string }) {
           {error && <p className="ddmsg err">{error}</p>}
 
           <Link className="ddf" to="/profile" onClick={() => setOpen(false)}>
-            Manage lists in your profile →
+            {t('addToList.manage')}
           </Link>
         </div>
       )}

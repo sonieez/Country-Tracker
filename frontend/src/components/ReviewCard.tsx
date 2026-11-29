@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import RatingDots from './RatingDots'; 
+import { useTranslation } from 'react-i18next';
+import RatingDots from './RatingDots';
+import { useCountryName } from '../lib/countryName';
 
 type ReviewItem = {
   rating: number;
@@ -9,9 +11,11 @@ type ReviewItem = {
 };
 
 export default function ReviewCard({ review }: { review: ReviewItem }) {
+  const { i18n } = useTranslation();
+  const cn = useCountryName();
   const { country } = review;
   const date = review.createdAt
-    ? new Date(review.createdAt).toLocaleDateString('en-GB', {
+    ? new Date(review.createdAt).toLocaleDateString(i18n.language, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -23,7 +27,7 @@ export default function ReviewCard({ review }: { review: ReviewItem }) {
       <img className="rv-flag" src={country.flag} alt="" />
       <div className="rv-body">
         <div className="rv-head">
-          <strong className="rv-name">{country.name}</strong>
+          <strong className="rv-name">{cn(country.code, country.name)}</strong>
           <span className="rv-date">{date}</span>
         </div>
         <div className="rv-rate">

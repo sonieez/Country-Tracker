@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useFollow } from "../context/FollowContext";
@@ -7,6 +8,7 @@ import ListsTab from "../components/ListsTab";
 import EditProfileModal from "../components/EditProfileModal";
 
 export default function Profile() {
+  const { t } = useTranslation();
   const [data, setData] = useState<PassportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export default function Profile() {
         }
       } catch (err) {
         if (!oldRequest) {
-          setError(err instanceof Error ? err.message : "Something went wrong");
+          setError(err instanceof Error ? err.message : t("common.somethingWrong"));
         }
       } finally {
         if (!oldRequest) {
@@ -51,21 +53,21 @@ export default function Profile() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copy your profile link:", url);
+      window.prompt(t("profile.copyPrompt"), url);
     }
   }
 
   if (!user) {
     return (
       <div>
-        <p>Sign in to see your passport</p>
-        <button className="fill" onClick={openSignIn}>Sign in</button>
+        <p>{t("profile.signInPrompt")}</p>
+        <button className="fill" onClick={openSignIn}>{t("nav.signIn")}</button>
       </div>
     );
   }
-  if (loading && !data) return <p>Loading...</p>;
+  if (loading && !data) return <p>{t("common.loading")}</p>;
   if (error) return <p>{error}</p>;
-  if (!data) return <p>No data</p>;
+  if (!data) return <p>{t("profile.noData")}</p>;
 
   return (
     <>
@@ -76,9 +78,9 @@ export default function Profile() {
         lists={<ListsTab />}
         actions={
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
-            <button className="fill sm" onClick={() => setEditOpen(true)}>Edit profile</button>
+            <button className="fill sm" onClick={() => setEditOpen(true)}>{t("profile.editProfile")}</button>
             <button className="sm" onClick={copyLink}>
-              {copied ? "Link copied ✓" : "Copy link"}
+              {copied ? t("profile.linkCopied") : t("profile.copyLink")}
             </button>
           </div>
         }

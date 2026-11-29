@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import RatingDots from "./RatingDots";
@@ -18,6 +19,7 @@ type ReviewsData = {
 };
 
 export default function Reviews({ code, onReviewsChanged }: { code: string; onReviewsChanged?: () => void }) {
+  const { t, i18n } = useTranslation();
   const [data, setData] = useState<ReviewsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,8 +58,8 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
       if (err instanceof Error) {
         setSubmitError(err.message);
       } else {
-        setSubmitError("Something went wrong");
-      }    
+        setSubmitError(t('common.somethingWrong'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -74,8 +76,8 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
       if (err instanceof Error) {
         setSubmitError(err.message);
       } else {
-        setSubmitError("Something went wrong");
-      } 
+        setSubmitError(t('common.somethingWrong'));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -95,11 +97,11 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
           setData(response);
         }
       } catch(err) {
-        if (!oldRequest) {  
+        if (!oldRequest) {
           if (err instanceof Error){
             setError(err.message);
           } else {
-            setError("Something went wrong")
+            setError(t('common.somethingWrong'))
           }
         }
       } finally {
@@ -114,30 +116,30 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
 
   return(
     <div>
-      <div className="hd"><h2>Reviews · {data?.count ?? 0}</h2></div>
+      <div className="hd"><h2>{t('reviews.title', { count: data?.count ?? 0 })}</h2></div>
       <section className="box rv">
         <div className="row" style={{ justifyContent: "flex-start", gap: 14 }}>
-          <b>Your rating:</b>
+          <b>{t('reviews.yourRating')}</b>
           <RatingDots value={rating} onChange={setRating} />
         </div>
-        <b>Your review:</b>
+        <b>{t('reviews.yourReview')}</b>
         <div style={{ display: "flex", gap: 12, marginTop: 8, alignItems: "flex-end" }}>
           <textarea
-            placeholder="What was it like?"
+            placeholder={t('reviews.placeholder')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
           />
           <button className="fill" onClick={handleSubmit} disabled={submitting || rating === 0}>
-            {myReview ? "Update" : "Post"}
+            {myReview ? t('reviews.update') : t('reviews.post')}
           </button>
-          {myReview && <button onClick={handleDelete} disabled={submitting}>Delete</button>}
+          {myReview && <button onClick={handleDelete} disabled={submitting}>{t('reviews.delete')}</button>}
         </div>
         {submitError && <p>{submitError}</p>}
       </section>
-      {loading ? <p>Loading...</p>
+      {loading ? <p>{t('common.loading')}</p>
         : error ? <p>{error}</p>
-        : !data || data.reviews.length === 0 ? <p>No reviews yet. Be the first!</p>
+        : !data || data.reviews.length === 0 ? <p>{t('reviews.noneYet')}</p>
         : data.reviews.map((review) => (
             <section className="box rv" key={review.userId}>
               <div className="row">
@@ -147,17 +149,17 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
                   ) : (
                     <span className="av" />
                   )}
-                  <b>{review.user.displayName ?? "Anonymous"}</b>
+                  <b>{review.user.displayName ?? t('reviews.anonymous')}</b>
                 </span>
                 <RatingDots value={review.rating} />
               </div>
               {review.text && <p>{review.text}</p>}
               <small style={{ color: "var(--muted)" }}>
-                {new Date(review.createdAt).toLocaleDateString()}
+                {new Date(review.createdAt).toLocaleDateString(i18n.language)}
               </small>
             </section>
           ))}
     </div>
-    
+
   )
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
@@ -16,6 +17,7 @@ type Props = {
 const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
 
 export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [displayName, setDisplayName] = useState(initial.displayName ?? "");
   const [username, setUsername] = useState(initial.username ?? "");
@@ -30,11 +32,11 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
     const picked = e.target.files?.[0];
     if (!picked) return;
     if (!picked.type.startsWith("image/")) {
-      setError("Please choose an image file");
+      setError(t("edit.errImage"));
       return;
     }
     if (picked.size > MAX_SIZE) {
-      setError("Image must be smaller than 2 MB");
+      setError(t("edit.errSize"));
       return;
     }
     setError(null);
@@ -71,7 +73,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
       });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     } finally {
       setSaving(false);
     }
@@ -91,7 +93,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
         onSubmit={handleSave}
         style={{ width: "100%", maxWidth: 420, padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
       >
-        <h2 style={{ fontSize: 22 }}>Edit profile</h2>
+        <h2 style={{ fontSize: 22 }}>{t("edit.title")}</h2>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div className="photo" style={{
@@ -106,7 +108,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
           </div>
           <div style={{ minWidth: 0 }}>
             <small style={{ display: "block", color: "var(--muted)", marginBottom: 8 }}>
-              Profile photo (max 2 MB)
+              {t("edit.photoLabel")}
             </small>
             <input
               ref={fileRef}
@@ -116,7 +118,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
               style={{ display: "none" }}
             />
             <button type="button" className="sm" onClick={() => fileRef.current?.click()}>
-              Choose photo
+              {t("edit.choosePhoto")}
             </button>
             <small
               style={{
@@ -124,13 +126,13 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 220,
               }}
             >
-              {file ? file.name : "No file chosen"}
+              {file ? file.name : t("edit.noFile")}
             </small>
           </div>
         </div>
 
         <label>
-          <small style={{ color: "var(--muted)" }}>Name</small>
+          <small style={{ color: "var(--muted)" }}>{t("edit.name")}</small>
           <input
             className="search" style={{ maxWidth: "none" }}
             value={displayName} maxLength={40}
@@ -139,21 +141,21 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
         </label>
 
         <label>
-          <small style={{ color: "var(--muted)" }}>Username (a-z, 0-9, _)</small>
+          <small style={{ color: "var(--muted)" }}>{t("edit.username")}</small>
           <input
             className="search" style={{ maxWidth: "none" }}
             value={username} maxLength={20}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="e.g. traveler_az"
+            placeholder={t("edit.usernamePlaceholder")}
           />
         </label>
 
         {error && <p className="lerr">{error}</p>}
 
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button type="button" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" onClick={onClose} disabled={saving}>{t("edit.cancel")}</button>
           <button type="submit" className="fill" disabled={saving}>
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("edit.saving") : t("edit.save")}
           </button>
         </div>
       </form>

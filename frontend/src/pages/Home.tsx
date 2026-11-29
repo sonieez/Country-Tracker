@@ -1,19 +1,21 @@
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext"
 import { Navigate } from "react-router-dom";
 import { PopularCountries } from "../components/PopularCountries";
 
 export default function Home() {
+  const { t } = useTranslation();
   const { user, loading, openSignIn } = useAuth();
 
   return (
-    loading ? null : user ? 
-      <Navigate to="/countries" replace /> : 
+    loading ? null : user ?
+      <Navigate to="/countries" replace /> :
       <>
         <section className="box hero">
           <div>
-            <h1>Your profile is your passport!</h1>
-            <p>Stamp countries you visited or want to visit.</p>
-            <button onClick={openSignIn} className="fill">Get started</button>
+            <h1>{t('home.heroTitle')}</h1>
+            <p>{t('home.heroText')}</p>
+            <button onClick={openSignIn} className="fill">{t('home.getStarted')}</button>
           </div>
           <div className="pass">
             <div className="l">
@@ -32,19 +34,19 @@ export default function Home() {
         </section>
 
         <section className="box feat">
-          <h2>What can you do?</h2>
+          <h2>{t('home.featTitle')}</h2>
           <div className="g">
             <div className="it">
               <span className="stamp sm">OK</span>
-              <div><b>Stamp countries</b><br /><small>Visited · Wishlist</small></div>
+              <div><b>{t('home.stampTitle')}</b><br /><small>{t('home.stampSub')}</small></div>
             </div>
             <div className="it">
               <span className="ico">☺</span>
-              <div><b>Follow</b><br /><small>See where friends have been</small></div>
+              <div><b>{t('home.followTitle')}</b><br /><small>{t('home.followSub')}</small></div>
             </div>
             <div className="it">
               <span className="ico">☰</span>
-              <div><b>Create lists</b><br /><small>Your own country collections</small></div>
+              <div><b>{t('home.listsTitle')}</b><br /><small>{t('home.listsSub')}</small></div>
             </div>
           </div>
         </section>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import FollowButton from "../components/FollowButton";
 import PassportView, { type PassportData } from "../components/PassportView";
 
 export default function UserProfile() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user: me } = useAuth();
   const [data, setData] = useState<PassportData | null>(null);
@@ -28,7 +30,7 @@ export default function UserProfile() {
         }
       } catch (err) {
         if (!oldRequest) {
-          setError(err instanceof Error ? err.message : "Something went wrong");
+          setError(err instanceof Error ? err.message : t("common.somethingWrong"));
         }
       } finally {
         if (!oldRequest) {
@@ -41,9 +43,9 @@ export default function UserProfile() {
   }, [id, reloadKey]);
 
   if (me && me.id === id) return <Navigate to="/profile" replace />;
-  if (loading && !data) return <p>Loading...</p>;
+  if (loading && !data) return <p>{t("common.loading")}</p>;
   if (error) return <p>{error}</p>;
-  if (!data) return <p>No data</p>;
+  if (!data) return <p>{t("profile.noData")}</p>;
 
   return (
     <PassportView

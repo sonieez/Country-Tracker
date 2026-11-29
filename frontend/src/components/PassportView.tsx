@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import type { Country } from "../types";
 import type { Person } from "../context/FollowContext";
 import { useStamps } from "../context/StampsContext";
+import { useCountryName } from "../lib/countryName";
 import PersonRow from "./PersonRow";
 import ReviewCard from "./ReviewCard";
 import AddCountryPicker from "./AddCountryPicker";
@@ -54,7 +56,8 @@ function usePeople(userId: string, kind: "followers" | "following", active: bool
 }
 
 function PeopleList({ people, empty }: { people: Person[] | null; empty: ReactNode }) {
-  if (people === null) return <p>Loading...</p>;
+  const { t } = useTranslation();
+  if (people === null) return <p>{t("common.loading")}</p>;
   if (people.length === 0) return <div className="lempty">{empty}</div>;
   return (
     <div className="two" style={{ marginTop: 14 }}>
@@ -67,6 +70,8 @@ function PeopleList({ people, empty }: { people: Person[] | null; empty: ReactNo
 
 // Başqasının siyahıları (yalnız oxumaq üçün)
 function PublicLists({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const cn = useCountryName();
   const [lists, setLists] = useState<PublicList[] | null>(null);
 
   useEffect(() => {
@@ -77,8 +82,8 @@ function PublicLists({ userId }: { userId: string }) {
     return () => { oldRequest = true; };
   }, [userId]);
 
-  if (lists === null) return <p>Loading...</p>;
-  if (lists.length === 0) return <div className="lempty">No lists yet.</div>;
+  if (lists === null) return <p>{t("common.loading")}</p>;
+  if (lists.length === 0) return <div className="lempty">{t("passport.noLists")}</div>;
 
   return (
     <>
@@ -87,17 +92,17 @@ function PublicLists({ userId }: { userId: string }) {
           <div className="lh">
             <div>
               <b>{l.name}</b>
-              <small>{l.countries.length} COUNTRIES</small>
+              <small>{t("lists.countryCount", { count: l.countries.length })}</small>
             </div>
           </div>
           {l.countries.length === 0 ? (
-            <div className="lempty">Empty list</div>
+            <div className="lempty">{t("passport.emptyList")}</div>
           ) : (
             <div className="lchips">
               {l.countries.map((c) => (
                 <span key={c.code} className="lchip">
                   <img src={c.flag} alt="" />
-                  <Link to={`/countries/${c.code}`}>{c.name}</Link>
+                  <Link to={`/countries/${c.code}`}>{cn(c.code, c.name)}</Link>
                 </span>
               ))}
             </div>
@@ -109,6 +114,8 @@ function PublicLists({ userId }: { userId: string }) {
 }
 
 export default function PassportView({ data, isOwn, actions, lists }: Props) {
+  const { t } = useTranslation();
+  const cn = useCountryName();
   const [tab, setTab] = useState<Tab>("Stamps");
   const { setStamp } = useStamps();
 
@@ -153,7 +160,7 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
     <section className="pz">
       <div className="pg">
         <div className="lp">
-          <div className="top"><i />PASSPORT · STAMPZ</div>
+          <div className="top"><i />{t("passport.top")}</div>
           <div className="who">
             <div className="photo">
               {data.user.profilePicture ? (
@@ -163,11 +170,11 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
               )}
             </div>
             <div>
-              <div className="fld"><span>NAME</span><b>{data.user.displayName ?? "Traveler"}</b></div>
+              <div className="fld"><span>{t("passport.name")}</span><b>{data.user.displayName ?? t("passport.traveler")}</b></div>
               {data.user.username && (
-                <div className="fld"><span>USERNAME</span><b>@{data.user.username}</b></div>
+                <div className="fld"><span>{t("passport.username")}</span><b>@{data.user.username}</b></div>
               )}
-              <div className="fld"><span>PASSPORT NO.</span><b>{passportNo}</b></div>
+              <div className="fld"><span>{t("passport.passportNo")}</span><b>{passportNo}</b></div>
             </div>
           </div>
 
@@ -175,7 +182,7 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
             <div className="pbig">
               <div>
                 <b>{visited.length}</b>
-                <span>/ 250 STAMPS</span>
+                <span>{t("passport.stamps")}</span>
               </div>
               <div className="pbar">
                 <i style={{ width: `${(visited.length / 250) * 100}%` }} />
@@ -183,17 +190,17 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
             </div>
 
             <div className="pmini">
-              <div><b>{wishlist.length}</b><span>WISHLIST</span></div>
-              <div><b>{data.reviews.length}</b><span>REVIEWS</span></div>
+              <div><b>{wishlist.length}</b><span>{t("passport.wishlist")}</span></div>
+              <div><b>{data.reviews.length}</b><span>{t("passport.reviews")}</span></div>
             </div>
 
             <div className="psoc">
               <button type="button" onClick={() => setTab("Followers")}>
-                <b>{data.followersCount}</b> followers
+                <b>{data.followersCount}</b> {t("passport.followers")}
               </button>
               <span>·</span>
               <button type="button" onClick={() => setTab("Following")}>
-                <b>{data.followingCount}</b> following
+                <b>{data.followingCount}</b> {t("passport.following")}
               </button>
             </div>
           </div>
@@ -203,15 +210,15 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
 
         <div className="rp">
           <div className="tabs">
-            {TABS.map((t) => (
-              <a key={t} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>{t}</a>
+            {TABS.map((tb) => (
+              <a key={tb} className={tb === tab ? "on" : ""} onClick={() => setTab(tb)}>{t(`passport.tab.${tb}`)}</a>
             ))}
           </div>
 
           <div className="pbody">
             {tab === "Stamps" ? (
               <>
-                <div className="hd"><h2>Visited · {visited.length}</h2></div>
+                <div className="hd"><h2>{t("passport.visitedHeading", { count: visited.length })}</h2></div>
                 {isOwn && adding === "visited" && (
                   <AddCountryPicker
                     status="visited"
@@ -220,19 +227,19 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
                   />
                 )}
                 {visited.length === 0 && !isOwn ? (
-                  <div className="lempty">No stamps yet.</div>
+                  <div className="lempty">{t("passport.noStamps")}</div>
                 ) : (
                   <div className="sg">
                     {visited.map((c) => (
                       <div key={c.code}>
                         <Link className="stamp" to={`/countries/${c.code}`}>{c.code}</Link>
-                        {c.name}
+                        {cn(c.code, c.name)}
                       </div>
                     ))}
                     {isOwn && adding !== "visited" && (
                       <div>
                         <a className="stamp add" role="button" onClick={() => setAdding("visited")}>+</a>
-                        Add country
+                        {t("passport.addCountry")}
                       </div>
                     )}
                   </div>
@@ -240,7 +247,7 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
               </>
             ) : tab === "Wishlist" ? (
               <>
-                <div className="hd"><h2>Wishlist · {wishlist.length}</h2></div>
+                <div className="hd"><h2>{t("passport.wishlistHeading", { count: wishlist.length })}</h2></div>
                 {isOwn && adding === "wishlist" && (
                   <AddCountryPicker
                     status="wishlist"
@@ -249,19 +256,19 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
                   />
                 )}
                 {wishlist.length === 0 && !isOwn ? (
-                  <div className="lempty">Wishlist is empty.</div>
+                  <div className="lempty">{t("passport.wishlistEmpty")}</div>
                 ) : (
                   <div className="sg">
                     {wishlist.map((c) => (
                       <div key={c.code}>
                         <Link className="stamp wish" to={`/countries/${c.code}`}>{c.code}</Link>
-                        {c.name}
+                        {cn(c.code, c.name)}
                       </div>
                     ))}
                     {isOwn && adding !== "wishlist" && (
                       <div>
                         <a className="stamp add" role="button" onClick={() => setAdding("wishlist")}>+</a>
-                        Add country
+                        {t("passport.addCountry")}
                       </div>
                     )}
                   </div>
@@ -271,28 +278,28 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
               lists ?? <PublicLists userId={data.user.id} />
             ) : tab === "Followers" ? (
               <>
-                <div className="hd"><h2>Followers · {data.followersCount}</h2></div>
-                <PeopleList people={followers} empty="No followers yet." />
+                <div className="hd"><h2>{t("passport.followersHeading", { count: data.followersCount })}</h2></div>
+                <PeopleList people={followers} empty={t("passport.noFollowers")} />
               </>
             ) : tab === "Following" ? (
               <>
-                <div className="hd"><h2>Following · {data.followingCount}</h2></div>
+                <div className="hd"><h2>{t("passport.followingHeading", { count: data.followingCount })}</h2></div>
                 <PeopleList
                   people={followingList}
                   empty={
                     isOwn ? (
-                      <>You don't follow anyone yet. <Link to="/users">Find travelers</Link></>
+                      <>{t("passport.notFollowingYet")} <Link to="/users">{t("passport.findTravelers")}</Link></>
                     ) : (
-                      "Not following anyone yet."
+                      t("passport.notFollowingOther")
                     )
                   }
                 />
               </>
             ) : (
               <>
-                <div className="hd"><h2>Reviews · {data.reviews.length}</h2></div>
+                <div className="hd"><h2>{t("passport.reviewsHeading", { count: data.reviews.length })}</h2></div>
                 {data.reviews.length === 0 ? (
-                  <p className="rv-empty">No reviews yet</p>
+                  <p className="rv-empty">{t("passport.noReviews")}</p>
                 ) : (
                   <div className="rv-list">
                     {data.reviews.map((r) => (

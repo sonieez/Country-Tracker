@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
+import { useCountryName } from "../lib/countryName";
 import type { Country } from "../types";
 
 export type ListData = {
@@ -11,6 +13,8 @@ export type ListData = {
 };
 
 export default function ListsTab() {
+  const { t } = useTranslation();
+  const cn = useCountryName();
   const [lists, setLists] = useState<ListData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +33,7 @@ export default function ListsTab() {
         }
       } catch (err) {
         if (!oldRequest) {
-          setError(err instanceof Error ? err.message : "Something went wrong");
+          setError(err instanceof Error ? err.message : t("common.somethingWrong"));
         }
       } finally {
         if (!oldRequest) {
@@ -57,20 +61,20 @@ export default function ListsTab() {
       setLists((prev) => [created, ...prev]);
       setNewName("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     } finally {
       setCreating(false);
     }
   }
 
   async function handleDeleteList(id: number) {
-    if (!window.confirm("Delete this list?")) return;
+    if (!window.confirm(t("lists.deleteConfirm"))) return;
     try {
       setError(null);
       await api("/lists/" + id, { method: "DELETE" });
       setLists((prev) => prev.filter((l) => l.id !== id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     }
   }
 
@@ -86,15 +90,15 @@ export default function ListsTab() {
         )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     }
   }
 
   return (
     <>
       <div className="hd">
-        <h2>Lists · {lists.length}</h2>
-        <small style={{ color: "var(--muted)" }}>Your own country collections</small>
+        <h2>{t("lists.title", { count: lists.length })}</h2>
+        <small style={{ color: "var(--muted)" }}>{t("lists.subtitle")}</small>
       </div>
 
       <form className="lform" onSubmit={handleCreate}>
@@ -102,46 +106,44 @@ export default function ListsTab() {
           className="search"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          placeholder="New list name, e.g. Summer 2026"
+          placeholder={t("lists.newPlaceholder")}
           maxLength={50}
         />
         <button className="fill" type="submit" disabled={creating || !newName.trim()}>
-          {creating ? "Creating..." : "+ Create list"}
+          {creating ? t("lists.creating") : t("lists.create")}
         </button>
       </form>
 
       {error && <p className="lerr">{error}</p>}
 
       {loading ? (
-        <p>Loading...</p>
+        <p>{t("common.loading")}</p>
       ) : lists.length === 0 ? (
-        <div className="lempty">No lists yet. Name your first one above.</div>
+        <div className="lempty">{t("lists.empty")}</div>
       ) : (
         lists.map((list) => (
           <div key={list.id} className="box lc">
             <div className="lh">
               <div>
                 <b>{list.name}</b>
-                <small>
-                  {list.countries.length} {list.countries.length === 1 ? "COUNTRY" : "COUNTRIES"}
-                </small>
+                <small>{t("lists.countryCount", { count: list.countries.length })}</small>
               </div>
               <button className="sm" onClick={() => handleDeleteList(list.id)}>
-                Delete
+                {t("lists.delete")}
               </button>
             </div>
 
             {list.countries.length === 0 ? (
-              <div className="lempty">Empty. Open a country and press "Add to list".</div>
+              <div className="lempty">{t("lists.emptyList")}</div>
             ) : (
               <div className="lchips">
                 {list.countries.map((c) => (
                   <span key={c.code} className="lchip">
                     <img src={c.flag} alt="" />
-                    <Link to={`/countries/${c.code}`}>{c.name}</Link>
+                    <Link to={`/countries/${c.code}`}>{cn(c.code, c.name)}</Link>
                     <button
                       onClick={() => handleRemoveCountry(list.id, c.code)}
-                      aria-label={`Remove ${c.name} from ${list.name}`}
+                      aria-label={t("lists.removeAria", { name: cn(c.code, c.name), list: list.name })}
                     >
                       ×
                     </button>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import PersonRow from "../components/PersonRow";
 
@@ -10,6 +11,7 @@ type Person = {
 };
 
 export default function Users() {
+  const { t } = useTranslation();
   const [input, setInput] = useState("");
   const [results, setResults] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,7 +39,7 @@ export default function Users() {
         if (!oldRequest) setResults(res);
       } catch (err) {
         if (!oldRequest) {
-          setError(err instanceof Error ? err.message : "Something went wrong");
+          setError(err instanceof Error ? err.message : t("common.somethingWrong"));
         }
       } finally {
         if (!oldRequest) setLoading(false);
@@ -52,14 +54,14 @@ export default function Users() {
 
   return (
     <section style={{ marginTop: 16 }}>
-      <h1 style={{ fontSize: 34 }}>Find travelers</h1>
+      <h1 style={{ fontSize: 34 }}>{t("users.title")}</h1>
       <p style={{ color: "var(--muted)", margin: "8px 0 14px" }}>
-        Search by name or @username, follow people and see where they have been.
+        {t("users.subtitle")}
       </p>
 
       <input
         className="search"
-        placeholder="Search travelers..."
+        placeholder={t("users.placeholder")}
         value={input}
         onChange={(e) => setInput(e.target.value)}
         autoFocus
@@ -67,13 +69,13 @@ export default function Users() {
 
       <div style={{ marginTop: 18 }}>
         {tooShort ? (
-          <div className="lempty">Type at least 2 characters to search.</div>
+          <div className="lempty">{t("users.minChars")}</div>
         ) : error ? (
           <p className="lerr">{error}</p>
         ) : loading ? (
-          <p>Searching...</p>
+          <p>{t("users.searching")}</p>
         ) : results.length === 0 ? (
-          <div className="lempty">No travelers found.</div>
+          <div className="lempty">{t("users.none")}</div>
         ) : (
           <div className="two">
             {results.map((p) => (

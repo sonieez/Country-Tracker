@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import PersonRow from "./PersonRow";
 import type { Person } from "../context/FollowContext";
@@ -14,6 +15,7 @@ export default function CountryPeople({
   visitedCount: number;
   wishlistCount: number;
 }) {
+  const { t } = useTranslation();
   const [data, setData] = useState<PeopleData | null>(null);
 
   useEffect(() => {
@@ -37,14 +39,14 @@ export default function CountryPeople({
 
   if (!data) return null;
 
-  function renderGroup(title: string, count: number, people: Person[]) {
+  function renderGroup(title: string, people: Person[]) {
     return (
       <>
         <div className="hd">
-          <h2>{title} · {count}</h2>
+          <h2>{title}</h2>
         </div>
         {people.length === 0 ? (
-          <div className="lempty">Nobody yet. Be the first one!</div>
+          <div className="lempty">{t("people.nobody")}</div>
         ) : (
           <div className="two">
             {people.map((p) => (
@@ -58,8 +60,8 @@ export default function CountryPeople({
 
   return (
     <>
-      {renderGroup("Been here", visitedCount, data.visited)}
-      {renderGroup("Want to go", wishlistCount, data.wishlist)}
+      {renderGroup(t("people.beenHere", { count: visitedCount }), data.visited)}
+      {renderGroup(t("people.wantToGo", { count: wishlistCount }), data.wishlist)}
     </>
   );
 }

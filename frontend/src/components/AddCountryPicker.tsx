@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useStamps } from "../context/StampsContext";
+import { useCountryName } from "../lib/countryName";
 import type { Country } from "../types";
 
 type Props = {
@@ -11,6 +13,8 @@ type Props = {
 };
 
 export default function AddCountryPicker({ status, onPick, onClose }: Props) {
+  const { t } = useTranslation();
+  const cn = useCountryName();
   const { stamps } = useStamps();
   const [all, setAll] = useState<Country[]>([]);
   const [query, setQuery] = useState("");
@@ -18,13 +22,13 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
 
-  const title = status === "visited" ? "Add a visited country" : "Add to wishlist";
+  const title = status === "visited" ? t("picker.addVisited") : t("picker.addWishlist");
 
   useEffect(() => {
     let old = false;
     api("/countries")
       .then((data) => { if (!old) setAll(data); })
-      .catch(() => { if (!old) setError("Could not load countries"); });
+      .catch(() => { if (!old) setError(t("picker.couldNotLoad")); });
     return () => { old = true; };
   }, []);
 
@@ -38,8 +42,15 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
   }, [onClose]);
 
   const q = query.trim().toLowerCase();
+  // həm ingiliscə, həm seçilmiş dildəki ada görə axtarır
   const results = q
-    ? all.filter((c) => c.name.toLowerCase().includes(q) && stamps[c.code] !== status).slice(0, 8)
+    ? all
+        .filter(
+          (c) =>
+            (c.name.toLowerCase().includes(q) || cn(c.code, c.name).toLowerCase().includes(q)) &&
+            stamps[c.code] !== status
+        )
+        .slice(0, 8)
     : [];
 
   async function pick(c: Country) {
@@ -50,9 +61,9 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
     setBusy(false);
     if (ok) {
       setQuery("");
-      setAdded(c.name);
+      setAdded(cn(c.code, c.name));
     } else {
-      setError("Could not add. Try again.");
+      setError(t("picker.couldNotAdd"));
     }
   }
 
@@ -66,17 +77,17 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
       >
         <div className="add-modal-head">
           <h3>{title}</h3>
-          <button type="button" aria-label="Close" onClick={onClose}>×</button>
+          <button type="button" aria-label={t("picker.close")} onClick={onClose}>×</button>
         </div>
 
         <input
           autoFocus
-          placeholder="Search a country…"
+          placeholder={t("picker.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
 
-        {added && <p className="add-picker-note ok">✓ {added} added</p>}
+        {added && <p className="add-picker-note ok">{t("picker.added", { name: added })}</p>}
         {error && <p className="add-picker-note">{error}</p>}
 
         {results.length > 0 && (
@@ -85,9 +96,13 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
               <li key={c.code}>
                 <button type="button" disabled={busy} onClick={() => pick(c)}>
                   <img src={c.flag} alt="" />
-                  <span>{c.name}</span>
+                  <span>{cn(c.code, c.name)}</span>
                   {stamps[c.code] && (
-                    <small>moves from {stamps[c.code] === "visited" ? "Visited" : "Wishlist"}</small>
+                    <small>
+                      {t("picker.movesFrom", {
+                        from: stamps[c.code] === "visited" ? t("countries.visited") : t("countries.wishlist"),
+                      })}
+                    </small>
                   )}
                 </button>
               </li>
@@ -95,7 +110,7 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
           </ul>
         )}
 
-        {q && results.length === 0 && <p className="add-picker-note">No matches</p>}
+        {q && results.length === 0 && <p className="add-picker-note">{t("picker.noMatches")}</p>}
       </div>
     </div>,
     document.body
