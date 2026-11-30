@@ -21,6 +21,9 @@
   --hero: #4A2C6D;
   --hero-ink: #FFFFFF;
   --head: #4A2C6D;
+  --amber: #F2A33A;
+  --amber-ink: #8A5A00;
+  --blue: #3A6FD8;
   color-scheme: light;
 }
 
@@ -42,6 +45,9 @@
     --hero: #2C2145;
     --hero-ink: #FFF3F8;
     --head: #FFF3F8;
+    --amber: #FFC15E;
+    --amber-ink: #FFC15E;
+    --blue: #8FB0FF;
     color-scheme: dark;
   }
 }
@@ -63,6 +69,9 @@
   --hero: #2C2145;
   --hero-ink: #FFF3F8;
   --head: #FFF3F8;
+  --amber: #FFC15E;
+  --amber-ink: #FFC15E;
+  --blue: #8FB0FF;
   color-scheme: dark;
 }
 
@@ -181,6 +190,19 @@
   .search:focus-visible { outline: 3px solid var(--wt); outline-offset: 2px; }
   .lerr { color: var(--stamp); margin: 0 0 12px; }
   .lempty { border: 1.5px dashed var(--muted); border-radius: 12px; background: var(--soft); padding: 14px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ---------- Say çipləri (Countries başlığının yanında) ---------- */
+  .chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; background: var(--soft); font-size: 12px; font-weight: 500; color: var(--head); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--stamp); display: inline-block; }
+  .chip.w { background: color-mix(in srgb, var(--amber) 22%, var(--card)); }
+  .chip.w i { background: var(--amber); }
+  .chip.r { background: color-mix(in srgb, var(--sec) 22%, var(--card)); }
+  .chip.r i { background: var(--sec); }
+
+  /* ---------- Mobil alt panel ---------- */
+  .bnav { display: none; }
+
 
   /* ---------- Section headings ---------- */
   h2.s { font-size: 22px; margin: 32px 0 12px; }
@@ -461,10 +483,25 @@
   }
 
   /* ==========================================================================
-     4. RESPONSIVE (həmişə sonda: yuxarıdakı qaydaları əvəz edir)
+    4. RESPONSIVE (həmişə sonda: yuxarıdakı qaydaları əvəz edir)
      ========================================================================== */
   @media (max-width: 720px) {
     .wrap { padding: 12px; }
+    .wrap { padding-bottom: 100px; }
+    .nav-links, .nav-out { display: none; }
+    .bnav {
+      display: flex; position: fixed; z-index: 50;
+      left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 6px; gap: 4px; justify-content: space-around;
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 24px;
+      box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 22%, transparent);
+    }
+    .bnav a, .bnav button {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 7px 4px; border: 0; border-radius: 16px; background: none;
+      font: 500 11px Roboto, sans-serif; color: var(--muted); text-decoration: none;
+    }
+    .bnav a.on { background: var(--soft); color: var(--stamp); font-weight: 700; }
     nav { gap: 12px; padding: 10px 14px; }
     .logo { font-size: 18px; }
     h2.s { font-size: 20px; margin: 24px 0 10px; }

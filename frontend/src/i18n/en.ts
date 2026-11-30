@@ -11,6 +11,7 @@ export default {
     signOut: "Sign Out",
     switchTheme: "Switch theme",
     themeTitle: "Light / Dark",
+    passport: 'Passport',
   },
   footer: {
     tagline: "Every trip is a stamp",

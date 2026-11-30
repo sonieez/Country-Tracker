@@ -11,6 +11,7 @@ export default {
     signOut: "Çıxış",
     switchTheme: "Mövzunu dəyiş",
     themeTitle: "Açıq / Tünd",
+    passport: 'Pasport',
   },
   footer: {
     tagline: "Hər səyahət bir möhürdür",

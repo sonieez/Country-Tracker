@@ -5,6 +5,11 @@ import { useAuth } from '../context/AuthContext'
 import SignInModal from './SignInModal'
 import LanguageSwitch from './LanguageSwitch'
 
+const icon = {
+  width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+  strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true,
+}
+
 export default function Layout() {
   const { t } = useTranslation()
   const { user, loading, signIn, signOut, signInOpen, openSignIn, closeSignIn } = useAuth()
@@ -21,6 +26,8 @@ export default function Layout() {
     localStorage.setItem('theme', theme)
   }, [dark])
 
+  const on = ({ isActive }: { isActive: boolean }) => (isActive ? 'on' : '')
+
   return (
     <div className="wrap">
       <nav className="box">
@@ -33,10 +40,10 @@ export default function Layout() {
           />
           StampZ
         </Link>
-        <NavLink to="/countries" className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink to="/countries" className={(s) => 'nav-links ' + on(s)}>
           {t('nav.countries')}
         </NavLink>
-        <NavLink to="/users" className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink to="/users" className={(s) => 'nav-links ' + on(s)}>
           {t('nav.people')}
         </NavLink>
         <span className="sp"></span>
@@ -72,11 +79,10 @@ export default function Layout() {
                     </span>
                   </Link>
                 )}
-                <button onClick={signOut} className="fill">{t('nav.signOut')}</button>
+                <button onClick={signOut} className="fill nav-out">{t('nav.signOut')}</button>
               </> :
-                <button onClick={openSignIn} className="fill">{t('nav.signIn')}</button>
+                <button onClick={openSignIn} className="fill nav-out">{t('nav.signIn')}</button>
         }
-
       </nav>
 
       <main>
@@ -99,6 +105,35 @@ export default function Layout() {
           <a href="mailto:sonie.zeynalova@gmail.com">{t('footer.email')}</a>
         </span>
       </footer>
+
+      {/* Mobil üzən alt panel (yalnız ≤720px görünür) */}
+      <div className="bnav" role="navigation" aria-label="Main">
+        <NavLink to="/countries" className={on}>
+          <svg {...icon}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+          {t('nav.countries')}
+        </NavLink>
+        <NavLink to="/users" className={on}>
+          <svg {...icon}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .7 3 2.7 3 5.5" /></svg>
+          {t('nav.people')}
+        </NavLink>
+        {user ? (
+          <>
+            <NavLink to="/profile" className={on}>
+              <svg {...icon}><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M8.5 16.5h7" /></svg>
+              {t('nav.passport')}
+            </NavLink>
+            <button onClick={signOut}>
+              <svg {...icon}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>
+              {t('nav.signOut')}
+            </button>
+          </>
+        ) : (
+          <button onClick={openSignIn}>
+            <svg {...icon}><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 7l5 5-5 5M19 12H8" /></svg>
+            {t('nav.signIn')}
+          </button>
+        )}
+      </div>
 
       <SignInModal
         open={signInOpen}
