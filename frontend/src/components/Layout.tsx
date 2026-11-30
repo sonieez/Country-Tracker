@@ -64,7 +64,7 @@ export default function Layout() {
             user ?
               <>
                 {user.profilePicture ? (
-                  <Link to="/profile">
+                  <Link to="/profile" className="nav-av">
                     <img
                       src={user.profilePicture}
                       alt={user.displayName ?? user.email}
@@ -73,7 +73,7 @@ export default function Layout() {
                     />
                   </Link>
                 ) : (
-                  <Link to="/profile">
+                  <Link to="/profile" className="nav-av">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-stamp font-bold">
                       {(user.displayName ?? user.email)[0].toUpperCase()}
                     </span>

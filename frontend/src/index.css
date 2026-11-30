@@ -509,6 +509,8 @@
   @media (max-width: 720px) {
     .wrap { padding: 12px; }
     .wrap { padding-bottom: 100px; }
+    nav { position: static; }
+    .nav-av { display: none; }
     .nav-links, .nav-out { display: none; }
     .bnav {
       display: flex; position: fixed; z-index: 50;
@@ -532,7 +534,13 @@
     .hero { grid-template-columns: 1fr; padding: 28px 22px; }
     .hero .pass { transform: none; }
     .feat { padding: 18px; }
-    footer { flex-direction: column; }
+    footer, footer.box {
+      flex-direction: column; align-items: center; text-align: center; gap: 4px;
+      padding: 8px 12px; margin-top: 24px;
+      background: none; border: 0; box-shadow: none;
+      font-size: 12px; color: var(--muted);
+    }
+    footer a { color: var(--muted); }
 
     /* country page */
     .ch, .ch .a, .two { grid-template-columns: 1fr; }
@@ -564,15 +572,25 @@
     /* passport: tək sütun, tab məzmunu sabit hündürlükdə */
     .pz { margin-top: 16px; border-width: 6px; border-radius: 16px; }
     .pz .pg { grid-template-columns: 1fr; height: auto; }
-    .pz .lp { padding: 16px 16px 44px; border-right: 0; border-bottom: 1.5px dashed var(--muted); }
     .pz .who { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
     .pz .photo { width: 88px; height: 110px; font-size: 36px; }
-    .pz .tabs { left: 10px; right: 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-    .pz .tabs::-webkit-scrollbar { display: none; }
-    .pz .tabs a { padding: 6px 10px; font-size: 12px; }
-    .pz .tabs a.on { padding: 9px 12px 11px; }
     .pz .pbody { flex: none; height: 380px; padding: 14px 16px; border-radius: 0; }
     .pz .mrz2 { padding: 10px 12px; font-size: 10px; letter-spacing: .08em; }
+    .pz .lp { padding: 16px; border-right: 0; border-bottom: 1.5px dashed var(--muted); }
+
+    /* tablar: kitab dili əvəzinə 3x2 düymə şəbəkəsi, sürüşdürmə yoxdur */
+    .pz .tabs {
+      position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px; padding: 14px 12px 4px; overflow: visible;
+    }
+    .pz .tabs a {
+      text-align: center; padding: 10px 4px; margin: 0; font-size: 13px; opacity: 1;
+      border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--head);
+    }
+    .pz .tabs a.on {
+      margin: 0; padding: 10px 4px; border: 1.5px solid var(--btn);
+      background: var(--btn); color: var(--btn-ink); font-weight: 700;
+    }
 
     .post-form { grid-template-columns: 1fr; }
     .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
