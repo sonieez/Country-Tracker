@@ -7,12 +7,14 @@ import { useCountryName } from "../lib/countryName";
 import type { Country } from "../types";
 
 type Props = {
-  status: "visited" | "wishlist";
+  status?: "visited" | "wishlist";
+  title?: string;
+  exclude?: (country: Country) => boolean;
   onPick: (country: Country) => Promise<boolean>;
   onClose: () => void;
 };
 
-export default function AddCountryPicker({ status, onPick, onClose }: Props) {
+export default function AddCountryPicker({ status, title: customTitle, exclude, onPick, onClose }: Props) {
   const { t } = useTranslation();
   const cn = useCountryName();
   const { stamps } = useStamps();
@@ -22,7 +24,7 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
 
-  const title = status === "visited" ? t("picker.addVisited") : t("picker.addWishlist");
+  const title = customTitle ?? (status === "visited" ? t("picker.addVisited") : t("picker.addWishlist"));
 
   useEffect(() => {
     let old = false;
@@ -48,7 +50,7 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
         .filter(
           (c) =>
             (c.name.toLowerCase().includes(q) || cn(c.code, c.name).toLowerCase().includes(q)) &&
-            stamps[c.code] !== status
+            (exclude ? !exclude(c) : stamps[c.code] !== status)
         )
         .slice(0, 8)
     : [];
@@ -97,7 +99,7 @@ export default function AddCountryPicker({ status, onPick, onClose }: Props) {
                 <button type="button" disabled={busy} onClick={() => pick(c)}>
                   <img src={c.flag} alt="" />
                   <span>{cn(c.code, c.name)}</span>
-                  {stamps[c.code] && (
+                  {status && stamps[c.code] && (
                     <small>
                       {t("picker.movesFrom", {
                         from: stamps[c.code] === "visited" ? t("countries.visited") : t("countries.wishlist"),

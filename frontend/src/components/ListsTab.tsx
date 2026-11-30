@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useCountryName } from "../lib/countryName";
+import AddCountryPicker from "./AddCountryPicker";
 import type { Country } from "../types";
 
 export type ListData = {
@@ -20,6 +21,7 @@ export default function ListsTab() {
   const [error, setError] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+  const [addingId, setAddingId] = useState<number | null>(null);
 
   useEffect(() => {
     let oldRequest = false;
@@ -94,6 +96,25 @@ export default function ListsTab() {
     }
   }
 
+  // Popup-dan seçilən ölkəni siyahıya əlavə edir
+  async function addToList(listId: number, country: Country): Promise<boolean> {
+    try {
+      await api(`/lists/${listId}/countries/${country.code}`, { method: "PUT" });
+      setLists((prev) =>
+        prev.map((l) =>
+          l.id === listId && !l.countries.some((c) => c.code === country.code)
+            ? { ...l, countries: [...l.countries, { code: country.code, name: country.name, flag: country.flag }] }
+            : l
+        )
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const addingList = lists.find((l) => l.id === addingId) ?? null;
+
   return (
     <>
       <div className="hd">
@@ -133,26 +154,43 @@ export default function ListsTab() {
               </button>
             </div>
 
-            {list.countries.length === 0 ? (
-              <div className="lempty">{t("lists.emptyList")}</div>
-            ) : (
-              <div className="lchips">
-                {list.countries.map((c) => (
-                  <span key={c.code} className="lchip">
-                    <img src={c.flag} alt="" />
-                    <Link to={`/countries/${c.code}`}>{cn(c.code, c.name)}</Link>
-                    <button
-                      onClick={() => handleRemoveCountry(list.id, c.code)}
-                      aria-label={t("lists.removeAria", { name: cn(c.code, c.name), list: list.name })}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
+            {list.countries.length === 0 && (
+              <div className="lempty" style={{ marginBottom: 10 }}>{t("lists.emptyList")}</div>
             )}
+
+            <div className="lchips">
+              {list.countries.map((c) => (
+                <span key={c.code} className="lchip">
+                  <img src={c.flag} alt="" />
+                  <Link to={`/countries/${c.code}`}>{cn(c.code, c.name)}</Link>
+                  <button
+                    onClick={() => handleRemoveCountry(list.id, c.code)}
+                    aria-label={t("lists.removeAria", { name: cn(c.code, c.name), list: list.name })}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                className="lchip"
+                style={{ borderStyle: "dashed", color: "var(--muted)", padding: "4px 14px", cursor: "pointer" }}
+                onClick={() => setAddingId(list.id)}
+              >
+                + {t("passport.addCountry")}
+              </button>
+            </div>
           </div>
         ))
+      )}
+
+      {addingList && (
+        <AddCountryPicker
+          title={t("lists.addTo", { name: addingList.name })}
+          exclude={(c) => addingList.countries.some((x) => x.code === c.code)}
+          onPick={(c) => addToList(addingList.id, c)}
+          onClose={() => setAddingId(null)}
+        />
       )}
     </>
   );

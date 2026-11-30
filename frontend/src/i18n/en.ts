@@ -161,6 +161,7 @@ export default {
     removeAria: "Remove {{name}} from {{list}}",
     countryCount_one: "{{count}} COUNTRY",
     countryCount_other: "{{count}} COUNTRIES",
+    addTo: 'Add to {{name}}',
   },
   edit: {
     title: "Edit profile",

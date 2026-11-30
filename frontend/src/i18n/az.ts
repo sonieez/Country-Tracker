@@ -161,6 +161,7 @@ export default {
     removeAria: "{{name}} ölkəsini {{list}} siyahısından çıxar",
     countryCount_one: "{{count}} ÖLKƏ",
     countryCount_other: "{{count}} ÖLKƏ",
+    addTo: '{{name}} siyahısına əlavə et',
   },
   edit: {
     title: "Profili redaktə et",
