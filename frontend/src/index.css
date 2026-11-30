@@ -164,7 +164,7 @@
   nav {
     display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
     padding: 12px 20px;
-    position: sticky; top: 0; z-index: 40;
+    /* position: sticky; top: 0; z-index: 40; */
     background: var(--bg);
     border-bottom: 1.5px solid color-mix(in srgb, var(--line) 18%, transparent);
   }
@@ -472,6 +472,23 @@
   .add-picker-note { margin: 10px 0 0; font-size: .9rem; opacity: .75; }
   .add-picker-note.ok { color: #4ade80; opacity: 1; }
 
+
+    /* ---------- Country posts (photos) ---------- */
+  .posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .post { overflow: hidden; }
+  .post .ph { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-bottom: 1.5px solid var(--line); }
+  .post .pb { padding: 10px 12px; font-size: 13px; }
+  .post .pb p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .post .pm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .post .pm a { color: var(--blue); font-weight: 500; text-decoration: none; }
+  .post .wiki { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .post-add { display: grid; place-content: center; gap: 4px; min-height: 180px; border: 2px dashed var(--muted); border-radius: 20px; background: transparent; color: var(--muted); font: 500 13px Roboto, sans-serif; }
+  .post-add:hover { border-color: var(--stamp); color: var(--stamp); }
+  .post-form { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 14px; margin-bottom: 14px; }
+  .post-form img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  .post-form .pf-side { display: flex; flex-direction: column; gap: 10px; }
+  .post-form button:disabled { opacity: .5; cursor: default; }
+
   /* ---------- Motion ---------- */
   @media (prefers-reduced-motion: no-preference) {
     .pass { transition: transform .3s; }
@@ -556,6 +573,9 @@
     .pz .tabs a.on { padding: 9px 12px 11px; }
     .pz .pbody { flex: none; height: 380px; padding: 14px 16px; border-radius: 0; }
     .pz .mrz2 { padding: 10px 12px; font-size: 10px; letter-spacing: .08em; }
+
+    .post-form { grid-template-columns: 1fr; }
+    .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   }
 
   @media (max-width: 480px) {

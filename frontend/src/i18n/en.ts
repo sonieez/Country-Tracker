@@ -236,4 +236,17 @@ export default {
     text: "The page you are looking for doesn't exist or has been moved.",
     home: "Back to home",
   },
+  posts: {
+    title: 'Photos',
+    add: 'Add your photo',
+    captionPlaceholder: 'Write a caption (optional)',
+    share: 'Share',
+    cancel: 'Cancel',
+    uploading: 'Uploading…',
+    delete: 'Delete',
+    wikipedia: 'Wikipedia',
+    empty: 'No photos yet. Be the first to share one!',
+    tooBig: 'Photo is too large (max {{mb}} MB)',
+    failed: 'Could not upload the photo',
+  },
 };

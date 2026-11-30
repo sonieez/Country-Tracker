@@ -236,4 +236,17 @@ export default {
     text: "Axtardığın səhifə mövcud deyil və ya köçürülüb.",
     home: "Ana səhifəyə qayıt",
   },
+  posts: {
+    title: 'Şəkillər',
+    add: 'Şəkil əlavə et',
+    captionPlaceholder: 'Başlıq yaz (ixtiyari)',
+    share: 'Paylaş',
+    cancel: 'Ləğv et',
+    uploading: 'Yüklənir…',
+    delete: 'Sil',
+    wikipedia: 'Wikipedia',
+    empty: 'Hələ şəkil yoxdur. İlk paylaşan sən ol!',
+    tooBig: 'Şəkil çox böyükdür (maks. {{mb}} MB)',
+    failed: 'Şəkil yüklənmədi',
+  },
 };
