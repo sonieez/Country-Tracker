@@ -845,6 +845,83 @@ app.delete('/cities/:id', checkAuth, async (req, res, next) => {
   }
 });
 
+const postUserSelect = { id: true, displayName: true, username: true, profilePicture: true };
+const MAX_POSTS_PER_COUNTRY = 10;
+
+// Ölkənin postları (hamıya açıq)
+app.get('/countries/:code/posts', async (req, res, next) => {
+  try {
+    const country = await prisma.country.findUnique({ where: { code: req.params.code } });
+    if (!country) return res.status(404).json({ message: 'Country not found' });
+
+    const posts = await prisma.post.findMany({
+      where: { countryId: country.id },
+      include: { user: { select: postUserSelect } },
+      orderBy: { createdAt: 'desc' },
+      take: 60,
+    });
+    res.json(posts);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Post əlavə et (şəkil artıq Supabase Storage-ə yüklənib, bura yalnız URL gəlir)
+app.post('/countries/:code/posts', checkAuth, async (req, res, next) => {
+  try {
+    const { imageUrl, caption } = req.body;
+    const userId = req.user.id;
+
+    let parsed;
+    try {
+      parsed = new URL(imageUrl);
+    } catch {
+      return res.status(400).json({ message: 'Invalid image URL' });
+    }
+    const okHost = parsed.protocol === 'https:' && parsed.hostname.endsWith('.supabase.co');
+    const okPath = parsed.pathname.startsWith('/storage/v1/object/public/posts/' + userId + '/');
+    if (!okHost || !okPath || imageUrl.length > 500) {
+      return res.status(400).json({ message: 'Invalid image URL' });
+    }
+
+    const cap = typeof caption === 'string' ? caption.trim() : '';
+    if (cap.length > 300) {
+      return res.status(400).json({ message: 'Caption max 300 characters' });
+    }
+
+    const country = await prisma.country.findUnique({ where: { code: req.params.code } });
+    if (!country) return res.status(404).json({ message: 'Country not found' });
+
+    const count = await prisma.post.count({ where: { userId, countryId: country.id } });
+    if (count >= MAX_POSTS_PER_COUNTRY) {
+      return res.status(400).json({ message: 'Max ' + MAX_POSTS_PER_COUNTRY + ' photos per country' });
+    }
+
+    const post = await prisma.post.create({
+      data: { userId, countryId: country.id, imageUrl, caption: cap },
+      include: { user: { select: postUserSelect } },
+    });
+    res.status(201).json(post);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Postu sil (yalnız sahibi)
+app.delete('/posts/:id', checkAuth, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ message: 'Invalid id' });
+
+    const result = await prisma.post.deleteMany({ where: { id, userId: req.user.id } });
+    if (result.count === 0) return res.status(404).json({ message: 'Post not found' });
+
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Naməlum marşrut
 app.use((req, res) => {
   res.status(404).json({ message: 'Not found' });

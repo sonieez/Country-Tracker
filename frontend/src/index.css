@@ -143,9 +143,13 @@
 }
 
 /* ==========================================================================
-   3. COMPONENTS
+  3. COMPONENTS
    ========================================================================== */
 @layer components {
+
+  .hd a, footer a, .ppl a.n:hover { color: var(--blue); }
+  .search:focus-visible, .pick:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .tk:hover { box-shadow: 0 7px 0 color-mix(in srgb, var(--stamp) 38%, transparent); }
 
   /* ---------- Layout: wrapper, box, navbar, footer ---------- */
   .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }

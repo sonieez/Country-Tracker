@@ -6,6 +6,7 @@ import TicketCard from "../components/TicketCard";
 import WorldMap from "../components/WorldMap";
 import { useStamps } from "../context/StampsContext";
 import type { Country } from "../types";
+import { useAuth } from "../context/AuthContext";
 
 // Axtarış üçün: kiçik hərf, diakritiklər (ö, ü, ç, ş, ğ) silinir, ə -> e, ı -> i
 function normalize(s: string) {
@@ -31,6 +32,10 @@ export default function Countries() {
   const [filter, setFilter] = useState<"all" | "visited" | "wishlist" | "none">('all');
   const [mapShow, setMapShow] = useState({ visited: false, wishlist: false, none: false });
   const { stamps } = useStamps();
+  
+  const { user } = useAuth();
+  const visitedCount = Object.values(stamps).filter((s) => s === "visited").length;
+  const wishlistCount = Object.values(stamps).filter((s) => s === "wishlist").length;
 
   const PAGE_SIZE = 50;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -116,7 +121,16 @@ export default function Countries() {
 
   return (
     <>
-      <h2 className="s">{t('countries.title')}</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '32px 0 12px' }}>
+        <h2 className="s" style={{ margin: 0 }}>{t('countries.title')}</h2>
+        {user && (
+          <div className="chips">
+            <span className="chip"><i />{visitedCount} {t('countries.visited')}</span>
+            <span className="chip w"><i />{wishlistCount} {t('countries.wishlist')}</span>
+            <span className="chip r"><i />{allCountries.length ? allCountries.length - visitedCount - wishlistCount : 0} {t('countries.notStamped')}</span>
+          </div>
+        )}
+      </div>
       <div className="tb">
         <input
           className="search"

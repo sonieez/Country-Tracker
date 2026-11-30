@@ -27,6 +27,7 @@ model User {
   reviews         Reviews[]
   lists           Lists[]
   cities          City[]
+  posts           Post[]
 
   following       Follow[] @relation("Following")
   followers       Follow[] @relation("Followers")
@@ -43,6 +44,7 @@ model Country {
   reviews   Reviews[]
   listItem  ListItem[]
   cities    City[]
+  posts     Post[]
 }
 
 model City {
@@ -123,4 +125,18 @@ model Follow {
   following   User     @relation("Followers", fields: [followingId], references: [id])
 
   @@id([followerId, followingId])
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  countryId Int
+  imageUrl  String
+  caption   String   @default("")
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  country   Country  @relation(fields: [countryId], references: [id])
+
+  @@index([countryId, createdAt])
 }
