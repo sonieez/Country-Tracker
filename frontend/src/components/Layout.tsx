@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import SignInModal from './SignInModal'
 import LanguageSwitch from './LanguageSwitch'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 
 const icon = {
   width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
@@ -14,11 +14,9 @@ export default function Layout() {
   const { t } = useTranslation()
   const { user, loading, signIn, signOut, signInOpen, openSignIn, closeSignIn } = useAuth()
 
-  const navigate = useNavigate()
-
   async function handleSignOut() {
     await signOut()
-    navigate('/', { replace: true })
+    window.location.assign('/')
   }
 
   const [dark, setDark] = useState(() => {
