@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import SignInModal from './SignInModal'
 import LanguageSwitch from './LanguageSwitch'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 const icon = {
   width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
@@ -13,6 +13,13 @@ const icon = {
 export default function Layout() {
   const { t } = useTranslation()
   const { user, loading, signIn, signOut, signInOpen, openSignIn, closeSignIn } = useAuth()
+
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await signOut()
+    navigate('/', { replace: true })
+  }
 
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
@@ -79,7 +86,7 @@ export default function Layout() {
                     </span>
                   </Link>
                 )}
-                <button onClick={signOut} className="fill nav-out">{t('nav.signOut')}</button>
+                <button onClick={handleSignOut} className="fill nav-out">{t('nav.signOut')}</button>
               </> :
                 <button onClick={openSignIn} className="fill nav-out">{t('nav.signIn')}</button>
         }
@@ -122,7 +129,7 @@ export default function Layout() {
               <svg {...icon}><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M8.5 16.5h7" /></svg>
               {t('nav.passport')}
             </NavLink>
-            <button onClick={signOut}>
+            <button onClick={handleSignOut}>
               <svg {...icon}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>
               {t('nav.signOut')}
             </button>

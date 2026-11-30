@@ -574,26 +574,29 @@
     .pz .pg { grid-template-columns: 1fr; height: auto; }
     .pz .who { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
     .pz .photo { width: 88px; height: 110px; font-size: 36px; }
-    .pz .pbody { flex: none; height: 380px; padding: 14px 16px; border-radius: 0; }
     .pz .mrz2 { padding: 10px 12px; font-size: 10px; letter-spacing: .08em; }
     .pz .lp { padding: 16px; border-right: 0; border-bottom: 1.5px dashed var(--muted); }
-
-    /* tablar: kitab dili əvəzinə 3x2 düymə şəbəkəsi, sürüşdürmə yoxdur */
-    .pz .tabs {
-      position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px; padding: 14px 12px 4px; overflow: visible;
-    }
-    .pz .tabs a {
-      text-align: center; padding: 10px 4px; margin: 0; font-size: 13px; opacity: 1;
-      border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--head);
-    }
-    .pz .tabs a.on {
-      margin: 0; padding: 10px 4px; border: 1.5px solid var(--btn);
-      background: var(--btn); color: var(--btn-ink); font-weight: 700;
-    }
-
     .post-form { grid-template-columns: 1fr; }
     .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    
+    /* tablar: kitabın sağ kənarında alt-alta, yazı şaquli */
+    .pz .rp { flex-direction: row; }
+    .pz .pbody { order: 1; flex: 1; min-width: 0; height: 460px; border-top: 0; border-radius: 0; padding: 14px 12px 14px 16px; }
+    .pz .tabs {
+      order: 2; position: static; flex: none; width: 38px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+      padding: 10px 0 0; margin: 0; background: var(--bg);
+    }
+    .pz .tabs a {
+      writing-mode: vertical-rl; text-align: center; font-size: 11px; opacity: 1;
+      padding: 10px 0; margin: 0;
+      border: 1.5px solid var(--line); border-left: 0; border-radius: 0 10px 10px 0;
+      background: var(--soft); color: var(--muted);
+    }
+    .pz .tabs a.on {
+      margin: 0; padding: 10px 0; background: var(--card); color: var(--head); font-weight: 700;
+      border: 1.5px solid var(--line); border-left: 0; border-right: 4px solid var(--stamp);
+    }
   }
 
   @media (max-width: 480px) {
@@ -601,13 +604,14 @@
     .tk .stamp { width: 48px; height: 48px; font-size: 11px; }
     .tk .cap { display: none; }
 
-    /* böyük ticket şaquli düzülür */
-    .tk.big { grid-template-columns: 1fr; min-height: 0; }
-    .tk.big .fb { height: 120px; border-right: 0; border-bottom: 1.5px solid var(--line); border-radius: 14px 14px 0 0; }
-    .tk.big .mid { padding: 14px 16px; }
-    .tk.big .stub { border-left: 0; border-top: 2px dashed var(--line); flex-direction: row; padding: 12px; }
-    .tk.big .stub::before, .tk.big .stub::after { display: none; }
-    .tk.big .stamp { width: 72px; height: 72px; font-size: 14px; }
+     /* böyük ticket mobildə də üfüqi qalır */
+    .tk.big { grid-template-columns: 84px minmax(0, 1fr) 118px; min-height: 170px; }
+    .tk.big .cd { font-size: 30px; }
+    .tk.big .mid { padding: 12px; }
+    .tk.big .mid h1 { font-size: 20px; }
+    .tk.big .stub { padding: 8px; gap: 8px; }
+    .tk.big .stamp { width: 64px; height: 64px; font-size: 13px; }
+    .tk.big .stub .dd button { font-size: 11px; padding: 5px 10px; }
 
     .tb .seg2 { width: 100%; }
     .tb .seg2 button { flex: 1; justify-content: center; }
