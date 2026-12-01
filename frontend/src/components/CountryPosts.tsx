@@ -51,26 +51,30 @@ export default function CountryPosts({ code, name }: { code: string; name: strin
   }, [code])
 
 
-  // Default cover: Wikipedia məqaləsindəki ilk real foto (bayraq/gerb/xəritə deyil)
+  // Default cover: Wikidata-da ölkənin əsas şəkli (kod ilə tapılır)
   useEffect(() => {
     let old = false
     setCover(null)
-    const bad = /flag|coat|arms|emblem|map|locat|seal|logo|symbol|orthograph|signature|portrait|president|minister|king|queen|anthem/i
-    fetch('https://en.wikipedia.org/api/rest_v1/page/media-list/' + encodeURIComponent(name.replace(/ /g, '_')))
+
+    const key = 'cover:' + code
+    const cached = sessionStorage.getItem(key)
+    if (cached !== null) {
+      setCover(cached || null)
+      return
+    }
+
+    const query = `SELECT ?img WHERE { ?c wdt:P297 "${code}"; wdt:P18 ?img } LIMIT 1`
+    fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(query))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (old || !d?.items) return
-        const item = d.items.find(
-          (i: { type: string; title: string; srcset?: { src: string }[] }) =>
-            i.type === 'image' && /\.jpe?g$/i.test(i.title) && !bad.test(i.title) && i.srcset?.length,
-        )
-        if (!item) return
-        const src: string = item.srcset[item.srcset.length - 1].src
-        setCover(src.startsWith('//') ? 'https:' + src : src)
+        const raw: string | undefined = d?.results?.bindings?.[0]?.img?.value
+        const url = raw ? raw.replace(/^http:/, 'https:') + '?width=800' : ''
+        sessionStorage.setItem(key, url)
+        if (!old && url) setCover(url)
       })
       .catch(() => {})
     return () => { old = true }
-  }, [name])
+  }, [code])
 
   // Seçilmiş şəklin önizləməsi
   useEffect(() => {
