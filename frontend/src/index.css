@@ -474,6 +474,10 @@
   .add-picker-note { margin: 10px 0 0; font-size: .9rem; opacity: .75; }
   .add-picker-note.ok { color: #4ade80; opacity: 1; }
 
+    /* ---------- Country about (Wikipedia) ---------- */
+  .about { padding: 16px 20px; margin-top: 16px; }
+  .about p { margin: 0 0 8px; line-height: 1.65; font-size: 14px; }
+  .about a { color: var(--blue); font-size: 12px; font-weight: 500; }
 
     /* ---------- Country posts (photos) ---------- */
   .posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }

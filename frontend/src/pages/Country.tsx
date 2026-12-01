@@ -12,6 +12,7 @@ import CountryCityMap from '../components/CountryCityMap'
 import { formatRating } from '../lib/format'
 import { useCountryName } from '../lib/countryName'
 import CountryPosts from '../components/CountryPosts'
+import CountryAbout from '../components/CountryAbout'
 
 
 export default function CountryPage() {
@@ -86,6 +87,8 @@ export default function CountryPage() {
           </section>
 
         </div>
+
+        <CountryAbout code={country.code} />
 
         <div className="hd"><h2>{t('country.whereIs', { name })}</h2></div>
         <CountryLocationMap code={country.code} />

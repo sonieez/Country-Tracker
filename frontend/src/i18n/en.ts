@@ -226,6 +226,7 @@ export default {
     step3Text: "Your stamps are saved to your profile.",
     builtWith: "Built with",
     github: "View on GitHub",
+    more: 'Read more on Wikipedia',
   },
   people: {
     beenHere: "Been here · {{count}}",

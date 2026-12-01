@@ -226,6 +226,7 @@ export default {
     step3Text: "Möhürlərin profilində saxlanılır.",
     builtWith: "Hazırlanıb",
     github: "GitHub-da bax",
+    more: 'Wikipedia-da davamını oxu',
   },
   people: {
     beenHere: "Burada olanlar · {{count}}",
