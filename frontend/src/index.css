@@ -274,6 +274,8 @@
   .tk.big .stamp.add { font-size: 30px; }
   .tk.big { z-index: 20; }          
   .tk.big:hover { transform: none; }
+  .tk.big .fb { display: grid; place-items: center; background: var(--soft); padding: 10px; }
+  .tk.big .fb img { width: 100%; height: auto; max-height: 100%; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; }
 
   /* ---------- Country page ---------- */
   .ch { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-top: 16px; }
@@ -605,7 +607,7 @@
     .tk .cap { display: none; }
 
      /* böyük ticket mobildə də üfüqi qalır */
-    .tk.big { grid-template-columns: 84px minmax(0, 1fr) 118px; min-height: 170px; }
+    .tk.big { grid-template-columns: 104px minmax(0, 1fr) 112px; min-height: 170px; }
     .tk.big .cd { font-size: 30px; }
     .tk.big .mid { padding: 12px; }
     .tk.big .mid h1 { font-size: 20px; }
