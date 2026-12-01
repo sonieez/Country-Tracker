@@ -34,7 +34,7 @@ export default function CountryPosts({ code, name }: { code: string; name: strin
   const fileRef = useRef<HTMLInputElement>(null)
 
   const [posts, setPosts] = useState<Post[]>([])
-  const [cover, setCover] = useState<string | null>(null)
+  const [cover, setCover] = useState<{ url: string; label: string } | null>(null);
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [caption, setCaption] = useState('')
@@ -51,26 +51,31 @@ export default function CountryPosts({ code, name }: { code: string; name: strin
   }, [code])
 
 
-  // Default cover: Wikidata-da ölkənin əsas şəkli (kod ilə tapılır)
+  // Default cover: ölkənin paytaxtının Wikidata-dakı əsas şəkli
   useEffect(() => {
     let old = false
     setCover(null)
 
-    const key = 'cover:' + code
+    const key = 'cap:' + code
     const cached = sessionStorage.getItem(key)
     if (cached !== null) {
-      setCover(cached || null)
+      setCover(cached ? JSON.parse(cached) : null)
       return
     }
 
-    const query = `SELECT ?img WHERE { ?c wdt:P297 "${code}"; wdt:P18 ?img } LIMIT 1`
+    const query = `SELECT ?img ?capLabel WHERE {
+      ?c wdt:P297 "${code}"; wdt:P36 ?cap. ?cap wdt:P18 ?img.
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+    } LIMIT 1`
     fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(query))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        const raw: string | undefined = d?.results?.bindings?.[0]?.img?.value
-        const url = raw ? raw.replace(/^http:/, 'https:') + '?width=800' : ''
-        sessionStorage.setItem(key, url)
-        if (!old && url) setCover(url)
+        const row = d?.results?.bindings?.[0]
+        const result = row
+          ? { url: row.img.value.replace(/^http:/, 'https:') + '?width=800', label: row.capLabel?.value ?? '' }
+          : null
+        sessionStorage.setItem(key, result ? JSON.stringify(result) : '')
+        if (!old && result) setCover(result)
       })
       .catch(() => {})
     return () => { old = true }
@@ -177,8 +182,8 @@ export default function CountryPosts({ code, name }: { code: string; name: strin
 
         {cover && (
           <article className="box post">
-            <img className="ph" src={cover} alt={name} loading="lazy" />
-            <div className="pb"><span className="wiki">{t('posts.wikipedia')}</span></div>
+            <img className="ph" src={cover.url} alt={cover.label} loading="lazy" />
+            <div className="pb"><span className="wiki">{cover.label} · Wikimedia</span></div>
           </article>
         )}
 
