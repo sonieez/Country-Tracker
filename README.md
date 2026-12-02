@@ -6,10 +6,17 @@ StampZ is a social "Letterboxd for countries". Stamp the countries you have visi
 
 **Live demo:** https://stampz-project.vercel.app
 
-![Landing page](docs/landing.png)
-![Map view](docs/map.png)
-![Passport profile](docs/passport.png)
-![Country page](docs/country.png)
+<table>
+  <tr>
+    <td><img src="docs/landing.png" alt="Landing page" width="400" height="300"></td>
+    <td><img src="docs/map.png" alt="Countries map view" width="400" height="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/passport.png" alt="Passport profile" width="400" height="300"></td>
+    <td><img src="docs/country.png" alt="Country page" width="400" height="300"></td>
+  </tr>
+</table>
+
 ---
 
 ## Features
@@ -97,4 +104,4 @@ frontend/
 
 ## Author
 
-Built by **<your name>** as a solo full-stack project: schema design, API, auth, UI design and deployment.
+Built by **Sona Zeynalova** as a solo Full-Stack project.
