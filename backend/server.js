@@ -271,9 +271,11 @@ app.get('/me', checkAuth, async (req, res, next) => {
   }
 })
 
+const PASSPORT_COLORS = ['cherry', 'navy', 'plum', 'rose'];
+
 app.put('/me', checkAuth, async (req, res, next) => {
   try {
-    const { displayName, username, profilePicture } = req.body;
+    const { displayName, username, profilePicture, passportColor } = req.body;
     const data = {};
 
     if (displayName !== undefined) {
@@ -319,6 +321,13 @@ app.put('/me', checkAuth, async (req, res, next) => {
       }
     }
 
+    if (passportColor !== undefined) {
+      if (!PASSPORT_COLORS.includes(passportColor)) {
+        return res.status(400).json({ message: 'Invalid passport color' });
+      }
+      data.passportColor = passportColor;
+    }
+
     if (Object.keys(data).length === 0) {
       return res.status(400).json({ message: 'Nothing to update' });
     }
@@ -326,7 +335,7 @@ app.put('/me', checkAuth, async (req, res, next) => {
     const user = await prisma.user.update({
       where: { id: req.user.id },
       data,
-      select: { id: true, displayName: true, username: true, profilePicture: true },
+      select: { id: true, displayName: true, username: true, profilePicture: true, passportColor: true },
     });
 
     res.json(user);
@@ -366,7 +375,7 @@ app.get('/me/profile', checkAuth, async (req, res, next) => {
     const [user, visitedRows, wishlistRows, reviews, followersCount, followingCount] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
-        select: { id: true, displayName: true, username: true, profilePicture: true},
+        select: { id: true, displayName: true, username: true, profilePicture: true, passportColor: true },
       }),
       prisma.visited.findMany({ where: { userId }, include: { country: true }}),
       prisma.wishlist.findMany({ where: { userId }, include: { country: true }}),
@@ -602,6 +611,7 @@ app.get('/users', async (req, res, next) => {
         displayName: true,
         username: true,
         profilePicture: true,
+        passportColor: true,
         _count: { select: { visited: true } },
         visited: { take: 3, select: { country: { select: { code: true, flag: true } } } },
       },
@@ -623,7 +633,7 @@ app.get('/users/:id', async (req, res, next) => {
     const id = req.params.id;
     const user = await prisma.user.findUnique({
       where: { id },
-      select: { id: true, displayName: true, username: true, profilePicture: true },
+      select: { id: true, displayName: true, username: true, profilePicture: true, passportColor: true },
     });
     if (!user) {
       res.status(404).json({ message: "User not found" });

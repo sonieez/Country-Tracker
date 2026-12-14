@@ -30,7 +30,7 @@ export default {
     browse: "Ölkələrə bax",
     coverLabel: "PASPORT",
     coverTitle: "Pasportunun üzlüyünü seç",
-    coverText: "Özününkü et. Rəng bu cihazda pasportunda görünəcək.",
+    coverText: "Özününkü et. Daxil olandan sonra rəngini Profili redaktə et bölməsində seç.",
     stepsTitle: "Bir dəqiqəyə başla",
     step1Title: "Google ilə daxil ol",
     step1Text: "Yeni parol yoxdur. Daxil olan kimi pasportun hazırdır.",
@@ -196,6 +196,7 @@ export default {
   },
   edit: {
     title: "Profili redaktə et",
+    color: "Pasportun rəngi",
     photoLabel: "Profil şəkli (maks. 2 MB)",
     choosePhoto: "Şəkil seç",
     noFile: "Fayl seçilməyib",

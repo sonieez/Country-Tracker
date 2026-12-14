@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import FollowButton from "./FollowButton";
 import Flag from "./Flag";
 import { useAuth } from "../context/AuthContext";
+import { getCover } from "../lib/cover";
 import type { Person } from "../context/FollowContext";
 
 export type ListedPerson = Person & {
@@ -17,10 +19,13 @@ export default function PersonCard({ person }: { person: ListedPerson }) {
   const name = person.displayName ?? t("passport.traveler");
   const link = user?.id === person.id ? "/profile" : `/users/${person.id}`;
   const count = person.visitedCount ?? 0;
+  // rəng seçməyibsə, kartın öz növbəti rəngi qalır (CSS nth-child)
+  const cover = person.passportColor ? getCover(person.passportColor) : null;
+  const spine = cover ? ({ "--spine": cover.color, color: cover.ink } as CSSProperties) : undefined;
 
   return (
     <article className="pcard">
-      <div className="spine" aria-hidden="true">{t("home.coverLabel")}</div>
+      <div className="spine" style={spine} aria-hidden="true">{t("home.coverLabel")}</div>
       <div className="pc-body">
         <Link className="pc-who" to={link}>
           {person.profilePicture ? (

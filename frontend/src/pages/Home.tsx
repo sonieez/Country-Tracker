@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext"
 import { Link, Navigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Country } from "../types";
-import { COVERS, getCover, saveCover, type Cover } from "../lib/cover";
+import { COVERS, type Cover } from "../lib/cover";
 import { PopularCountries } from "../components/PopularCountries";
 import DeparturesBoard from "../components/DeparturesBoard";
 import Globe from "../components/Globe";
@@ -21,7 +21,7 @@ export default function Home() {
   const { t } = useTranslation();
   const { user, loading, openSignIn } = useAuth();
   const [countries, setCountries] = useState<Country[]>([]);
-  const [cover, setCover] = useState<Cover>(getCover);
+  const [cover, setCover] = useState<Cover>(COVERS[0]);
 
   useEffect(() => {
     let oldRequest = false;
@@ -83,7 +83,7 @@ export default function Home() {
                   type="button"
                   className={c.id === cover.id ? "swatch on" : "swatch"}
                   aria-pressed={c.id === cover.id}
-                  onClick={() => { setCover(c); saveCover(c.id); }}
+                  onClick={() => setCover(c)}
                 >
                   <i style={{ background: c.color }} />
                   {t(`home.cover.${c.id}`)}

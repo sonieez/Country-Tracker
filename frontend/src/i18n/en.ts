@@ -30,7 +30,7 @@ export default {
     browse: "Browse countries",
     coverLabel: "PASSPORT",
     coverTitle: "Choose your passport cover",
-    coverText: "Make it yours. The colour follows your passport on this device.",
+    coverText: "Make it yours. After signing in, pick your colour in Edit profile.",
     stepsTitle: "Start in a minute",
     step1Title: "Sign in with Google",
     step1Text: "No new password. Your passport is ready as soon as you are in.",
@@ -196,6 +196,7 @@ export default {
   },
   edit: {
     title: "Edit profile",
+    color: "Passport colour",
     photoLabel: "Profile photo (max 2 MB)",
     choosePhoto: "Choose photo",
     noFile: "No file chosen",

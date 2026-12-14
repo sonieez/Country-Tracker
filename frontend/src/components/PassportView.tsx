@@ -120,8 +120,8 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const cn = useCountryName();
   const [tab, setTab] = useState<Tab>("Stamps");
   const { setStamp } = useStamps();
-  // seçilən üzlük rəngi yalnız öz pasportunda görünür
-  const cover = isOwn ? getCover() : null;
+  // pasportun sahibinin seçdiyi rəng: başqaları da onu görür
+  const cover = getCover(data.user.passportColor);
 
   // Lokal nüsxələr: öz profilində ölkə əlavə edəndə dərhal yenilənir
   const [visited, setVisited] = useState<Country[]>(data.visited);
@@ -161,7 +161,7 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const mrz2 = (passportNo + "<STZ<" + visited.length + "<250").padEnd(44, "<").slice(0, 44);
 
   return (
-    <section className="pz" style={cover ? ({ "--cover": cover.color, "--cover-ink": cover.ink } as CSSProperties) : undefined}>
+    <section className="pz" style={{ "--cover": cover.color, "--cover-ink": cover.ink } as CSSProperties}>
         <div className="lp">
           <div className="top"><span>StampZ</span><span>{t("passport.top")}</span></div>
           <div className="who">

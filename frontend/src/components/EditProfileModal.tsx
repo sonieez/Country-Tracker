@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import { COVERS, getCover, type Cover } from "../lib/cover";
 
 type Props = {
   initial: {
     displayName: string | null;
     username: string | null;
     profilePicture: string | null;
+    passportColor?: string | null;
   };
   onClose: () => void;
   onSaved: () => void;
@@ -23,6 +25,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
   const [username, setUsername] = useState(initial.username ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(initial.profilePicture);
+  const [color, setColor] = useState<Cover["id"]>(getCover(initial.passportColor).id);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +72,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
           displayName,
           username: username.trim() === "" ? null : username,
           profilePicture,
+          passportColor: color,
         }),
       });
       onSaved();
@@ -83,7 +87,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
     <div
       onClick={onClose}
       style={{
-        position: "fixed", inset: 0, zIndex: 50, display: "grid", placeItems: "center",
+        position: "fixed", inset: 0, zIndex: 1000, display: "grid", placeItems: "center",
         padding: 16, background: "rgba(30,21,48,.55)",
       }}
     >
@@ -91,7 +95,7 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
         className="box"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSave}
-        style={{ width: "100%", maxWidth: 420, padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
+        style={{ width: "100%", maxWidth: 420, maxHeight: "calc(100dvh - 32px)", overflowY: "auto", padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
       >
         <h2 style={{ fontSize: 22 }}>{t("edit.title")}</h2>
 
@@ -149,6 +153,24 @@ export default function EditProfileModal({ initial, onClose, onSaved }: Props) {
             placeholder={t("edit.usernamePlaceholder")}
           />
         </label>
+
+        <div>
+          <small style={{ display: "block", color: "var(--muted)", marginBottom: 8 }}>{t("edit.color")}</small>
+          <div className="swatches light">
+            {COVERS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={c.id === color ? "swatch on" : "swatch"}
+                aria-pressed={c.id === color}
+                onClick={() => setColor(c.id)}
+              >
+                <i style={{ background: c.color }} />
+                {t(`home.cover.${c.id}`)}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {error && <p className="lerr">{error}</p>}
 

@@ -8,6 +8,7 @@ export type Person = {
   displayName: string | null;
   username: string | null;
   profilePicture: string | null;
+  passportColor?: string | null;
 };
 
 type FollowContextType = {
