@@ -1,37 +1,21 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../lib/api";
 import TicketCard from "./TicketCard";
 import type { Country } from '../types'
 
+const CODES = ["FR", "IT", "JP", "AZ"];
 
-export function PopularCountries() {
+export function PopularCountries({ countries }: { countries: Country[] }) {
   const { t } = useTranslation();
-  const [countries, setCountries] = useState<Country[]>([]);
-  const countryCodes = ["FR", "JP", "IT", "US"];
+  const popular = CODES.flatMap((code) => countries.filter((c) => c.code === code));
 
+  if (popular.length === 0) return null;
 
-  useEffect(() => {
-    async function getCountries() {
-      try{
-        const data = await api('/countries');
-        setCountries(data);
-
-      } catch(err) {
-
-      }
-    }
-    getCountries();
-  }, [])
-
-  const popularCountries = countries.filter((c) => countryCodes.includes(c.code));
-
-  return(
-    <>
-      <h2 className="s">{t('popular.title')}</h2>
-      <div className="tks">
-        {popularCountries.map((c) => <TicketCard key={c.id} country={c} />)}
+  return (
+    <section className="sec">
+      <h2>{t('popular.title')}</h2>
+      <div className="tks four">
+        {popular.map((c) => <TicketCard key={c.id} country={c} tall />)}
       </div>
-    </>
+    </section>
   )
 }

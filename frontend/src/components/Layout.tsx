@@ -34,14 +34,16 @@ export default function Layout() {
   const on = ({ isActive }: { isActive: boolean }) => (isActive ? 'on' : '')
 
   return (
-    <div className="wrap">
-      <nav className="box">
-        <Link to="/" className="logo" style={{ textDecoration: 'none' }}>
+    <>
+      <header className="topbar">
+      <nav>
+        <Link to="/" className="logo">
+          {/* panel hər iki mövzuda tünddür, ona görə açıq rəngli loqo */}
           <img
-            src={dark ? '/stampz-logo-artistic-dark.svg' : '/stampz-logo-artistic.svg'}
+            src="/stampz-logo-artistic-dark.svg"
             alt=""
-            width={40}
-            height={40}
+            width={46}
+            height={46}
           />
           StampZ
         </Link>
@@ -79,7 +81,7 @@ export default function Layout() {
                   </Link>
                 ) : (
                   <Link to="/profile" className="nav-av">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-stamp font-bold">
+                    <span className="grid h-10 w-10 place-items-center rounded-full font-bold bg-[#D8A3B1] text-[#101A38]">
                       {(user.displayName ?? user.email)[0].toUpperCase()}
                     </span>
                   </Link>
@@ -89,16 +91,23 @@ export default function Layout() {
                 <button onClick={openSignIn} className="fill nav-out">{t('nav.signIn')}</button>
         }
       </nav>
+      </header>
 
-      <main>
-        <Outlet />
-      </main>
+      <div className="wrap">
+        <main>
+          <Outlet />
+        </main>
+      </div>
 
-      <footer className="box">
-        <span>{t('footer.tagline')} · StampZ · 2026</span>
-        <span>
+      <footer>
+        <div className="foot">
+        <span className="brand">
+          <img src="/stampz-logo-artistic-dark.svg" alt="" width={40} height={40} />
+          StampZ
+        </span>
+        <span>{t('footer.tagline')}, 2026</span>
+        <span className="links">
           <Link to="/about">{t('footer.about')}</Link>
-          {' · '}
           <a
             href="https://instagram.com/stampz_app"
             target="_blank"
@@ -106,9 +115,10 @@ export default function Layout() {
           >
             {t('footer.contact')}
           </a>
-          {' · '}
           <a href="mailto:sonie.zeynalova@gmail.com">{t('footer.email')}</a>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>{t('footer.top')}</button>
         </span>
+        </div>
       </footer>
 
       {/* Mobil üzən alt panel (yalnız ≤720px görünür) */}
@@ -145,6 +155,6 @@ export default function Layout() {
         onClose={closeSignIn}
         onSignIn={signIn}
       />
-    </div>
+    </>
   )
 }

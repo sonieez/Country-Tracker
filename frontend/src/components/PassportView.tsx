@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
@@ -9,6 +9,8 @@ import { useCountryName } from "../lib/countryName";
 import PersonRow from "./PersonRow";
 import ReviewCard from "./ReviewCard";
 import AddCountryPicker from "./AddCountryPicker";
+import InkStamp from "./InkStamp";
+import { getCover } from "../lib/cover";
 
 export type PassportReview = {
   rating: number;
@@ -118,6 +120,8 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const cn = useCountryName();
   const [tab, setTab] = useState<Tab>("Stamps");
   const { setStamp } = useStamps();
+  // seçilən üzlük rəngi yalnız öz pasportunda görünür
+  const cover = isOwn ? getCover() : null;
 
   // Lokal nüsxələr: öz profilində ölkə əlavə edəndə dərhal yenilənir
   const [visited, setVisited] = useState<Country[]>(data.visited);
@@ -157,10 +161,9 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const mrz2 = (passportNo + "<STZ<" + visited.length + "<250").padEnd(44, "<").slice(0, 44);
 
   return (
-    <section className="pz">
-      <div className="pg">
+    <section className="pz" style={cover ? ({ "--cover": cover.color, "--cover-ink": cover.ink } as CSSProperties) : undefined}>
         <div className="lp">
-          <div className="top"><i />{t("passport.top")}</div>
+          <div className="top"><span>StampZ</span><span>{t("passport.top")}</span></div>
           <div className="who">
             <div className="photo">
               {data.user.profilePicture ? (
@@ -206,16 +209,18 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
           </div>
 
           {actions}
+
+          <div className="mrz2" aria-hidden="true">{mrz1}<br />{mrz2}</div>
         </div>
 
         <div className="rp">
           <div className="tabs">
             {TABS.map((tb) => (
-              <a key={tb} className={tb === tab ? "on" : ""} onClick={() => setTab(tb)}>{t(`passport.tab.${tb}`)}</a>
+              <button key={tb} type="button" className={tb === tab ? "on" : ""} aria-pressed={tb === tab} onClick={() => setTab(tb)}>{t(`passport.tab.${tb}`)}</button>
             ))}
           </div>
 
-          <div className="pbody">
+          <div className="pbody" key={tab}>
             {tab === "Stamps" ? (
               <>
                 <div className="hd"><h2>{t("passport.visitedHeading", { count: visited.length })}</h2></div>
@@ -232,13 +237,13 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
                   <div className="sg">
                     {visited.map((c) => (
                       <div key={c.code}>
-                        <Link className="stamp" to={`/countries/${c.code}`}>{c.code}</Link>
+                        <Link className="stamp" to={`/countries/${c.code}`} aria-label={cn(c.code, c.name)}><InkStamp code={c.code} kind="visited" /></Link>
                         {cn(c.code, c.name)}
                       </div>
                     ))}
                     {isOwn && adding !== "visited" && (
                       <div>
-                        <a className="stamp add" role="button" onClick={() => setAdding("visited")}>+</a>
+                        <button type="button" className="stamp add" aria-label={t("passport.addCountry")} onClick={() => setAdding("visited")}>+</button>
                         {t("passport.addCountry")}
                       </div>
                     )}
@@ -261,13 +266,13 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
                   <div className="sg">
                     {wishlist.map((c) => (
                       <div key={c.code}>
-                        <Link className="stamp wish" to={`/countries/${c.code}`}>{c.code}</Link>
+                        <Link className="stamp wish" to={`/countries/${c.code}`} aria-label={cn(c.code, c.name)}><InkStamp code={c.code} kind="wishlist" /></Link>
                         {cn(c.code, c.name)}
                       </div>
                     ))}
                     {isOwn && adding !== "wishlist" && (
                       <div>
-                        <a className="stamp add" role="button" onClick={() => setAdding("wishlist")}>+</a>
+                        <button type="button" className="stamp add" aria-label={t("passport.addCountry")} onClick={() => setAdding("wishlist")}>+</button>
                         {t("passport.addCountry")}
                       </div>
                     )}
@@ -311,9 +316,6 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
             )}
           </div>
         </div>
-      </div>
-
-      <div className="mrz2">{mrz1}<br />{mrz2}</div>
     </section>
   );
 }

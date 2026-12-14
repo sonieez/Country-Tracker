@@ -44,8 +44,8 @@ export default function WorldMap({ activeCode, onSelect, show }: Props) {
 
                 // Rəng: yalnız uyğun düymə açıqdırsa
                 let fill = 'rgba(128,128,128,.35)';
-                if (status === 'visited' && show.visited) fill = '#e11d48';
-                else if (status === 'wishlist' && show.wishlist) fill = '#f59e0b';
+                if (status === 'visited' && show.visited) fill = '#A31D46';
+                else if (status === 'wishlist' && show.wishlist) fill = '#7B4FA0';
                 else if (status === undefined && show.none) fill = 'rgba(128,128,128,.7)'; // aydın
 
                 // "Not stamped" açıqdırsa, stamp vurulmuşlar solğunlaşır

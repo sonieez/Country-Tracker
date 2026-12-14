@@ -578,32 +578,41 @@ app.get('/countries/:code/people', async (req, res, next) => {
   }
 })
 
+// Hamı: GET /users, axtarış: GET /users?search=
 app.get('/users', async (req, res, next) => {
   try {
-    const search = req.query.search;
-    if (typeof search !== 'string') {
+    const search = req.query.search ?? '';
+    if (typeof search !== 'string' || search.length > 40) {
       res.status(400).json({ message: "Invalid search" });
       return;
     }
     const q = search.trim().replace(/^@/, '');
-    if (q.length < 2 || q.length > 40) {
-      res.json([]);
-      return;
-    }
 
     const users = await prisma.user.findMany({
-      where: {
-        OR: [
-          { username: { contains: q, mode: 'insensitive' } },
-          { displayName: { contains: q, mode: 'insensitive' } },
-        ],
+      where: q
+        ? {
+            OR: [
+              { username: { contains: q, mode: 'insensitive' } },
+              { displayName: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {},
+      select: {
+        id: true,
+        displayName: true,
+        username: true,
+        profilePicture: true,
+        _count: { select: { visited: true } },
+        visited: { take: 3, select: { country: { select: { code: true, flag: true } } } },
       },
-      select: { id: true, displayName: true, username: true, profilePicture: true },
       orderBy: { displayName: 'asc' },
-      take: 20,
     });
 
-    res.json(users);
+    res.json(users.map(({ _count, visited, ...user }) => ({
+      ...user,
+      visitedCount: _count.visited,
+      flags: visited.map((v) => v.country),
+    })));
   } catch (error) {
     next(error);
   }

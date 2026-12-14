@@ -4,9 +4,9 @@ import { api } from "../lib/api";
 import { useCountryName } from "../lib/countryName";
 import TicketCard from "../components/TicketCard";
 import WorldMap from "../components/WorldMap";
+import CountriesHero from "../components/CountriesHero";
 import { useStamps } from "../context/StampsContext";
 import type { Country } from "../types";
-import { useAuth } from "../context/AuthContext";
 
 // Axtarış üçün: kiçik hərf, diakritiklər (ö, ü, ç, ş, ğ) silinir, ə -> e, ı -> i
 function normalize(s: string) {
@@ -33,9 +33,6 @@ export default function Countries() {
   const [mapShow, setMapShow] = useState({ visited: false, wishlist: false, none: false });
   const { stamps } = useStamps();
   
-  const { user } = useAuth();
-  const visitedCount = Object.values(stamps).filter((s) => s === "visited").length;
-  const wishlistCount = Object.values(stamps).filter((s) => s === "wishlist").length;
 
   const PAGE_SIZE = 50;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -121,16 +118,9 @@ export default function Countries() {
 
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '32px 0 12px' }}>
-        <h2 className="s" style={{ margin: 0 }}>{t('countries.title')}</h2>
-        {user && (
-          <div className="chips">
-            <span className="chip"><i />{visitedCount} {t('countries.visited')}</span>
-            <span className="chip w"><i />{wishlistCount} {t('countries.wishlist')}</span>
-            <span className="chip r"><i />{allCountries.length ? allCountries.length - visitedCount - wishlistCount : 0} {t('countries.notStamped')}</span>
-          </div>
-        )}
-      </div>
+      <CountriesHero countries={allCountries} />
+
+      <h2 className="list-title">{t('countries.title')}</h2>
       <div className="tb">
         <input
           className="search"
@@ -162,10 +152,10 @@ export default function Countries() {
       ) : (
         <div className="map-legend" role="group" aria-label={t('countries.mapHighlights')}>
           <button type="button" className={`legend-btn ${mapShow.visited ? 'on' : ''}`} aria-pressed={mapShow.visited} onClick={() => toggleMap('visited')}>
-            <i style={{ background: '#e11d48' }} /> {t('countries.visited')}
+            <i style={{ background: '#A31D46' }} /> {t('countries.visited')}
           </button>
           <button type="button" className={`legend-btn ${mapShow.wishlist ? 'on' : ''}`} aria-pressed={mapShow.wishlist} onClick={() => toggleMap('wishlist')}>
-            <i style={{ background: '#f59e0b' }} /> {t('countries.wishlist')}
+            <i style={{ background: '#7B4FA0' }} /> {t('countries.wishlist')}
           </button>
           <button type="button" className={`legend-btn ${mapShow.none ? 'on' : ''}`} aria-pressed={mapShow.none} onClick={() => toggleMap('none')}>
             <i className="hollow" /> {t('countries.notStamped')}

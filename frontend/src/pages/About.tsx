@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import InkStamp from '../components/InkStamp'
 
 const tech = ['React', 'TypeScript', 'Tailwind', 'Express', 'Prisma', 'Supabase']
 
@@ -6,22 +7,22 @@ export default function About() {
   const { t } = useTranslation()
 
   const steps = [
-    { stamp: '+', cls: 'stamp add', title: t('about.step1Title'), text: t('about.step1Text') },
-    { stamp: 'FR', cls: 'stamp', title: t('about.step2Title'), text: t('about.step2Text') },
-    { stamp: 'JP', cls: 'stamp wish', title: t('about.step3Title'), text: t('about.step3Text') },
+    { stamp: <>+</>, cls: 'stamp add', title: t('about.step1Title'), text: t('about.step1Text') },
+    { stamp: <InkStamp code="FR" kind="visited" />, cls: 'stamp', title: t('about.step2Title'), text: t('about.step2Text') },
+    { stamp: <InkStamp code="JP" kind="wishlist" />, cls: 'stamp wish', title: t('about.step3Title'), text: t('about.step3Text') },
   ]
 
   return (
     <>
-      <section className="box mt-4 p-8 text-center">
+      <section className="band page-head text-center">
         <img
-          src="/stampz-logo-artistic.svg"
+          src="/stampz-logo-artistic-dark.svg"
           alt=""
           width={96}
           height={96}
           className="mx-auto mb-4"
         />
-        <h1 className="text-3xl">{t('about.title')}</h1>
+        <h1>{t('about.title')}</h1>
         <p className="mx-auto mt-3 max-w-xl">
           {t('about.intro')}
         </p>
@@ -58,7 +59,7 @@ export default function About() {
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-full px-6 py-2 font-medium"
-          style={{ background: 'var(--btn)', color: 'var(--card)', textDecoration: 'none' }}
+          style={{ background: 'var(--btn)', color: 'var(--btn-ink)', textDecoration: 'none' }}
         >
           {t('about.github')}
         </a>

@@ -5,14 +5,15 @@ export default function NotFound() {
   const { t } = useTranslation();
 
   return (
-    <section className="box mt-4 p-8 text-center">
-      <h1 className="text-3xl">{t("notFound.title")}</h1>
-      <p className="mx-auto mt-3 max-w-xl" style={{ color: "var(--muted)" }}>
-        {t("notFound.text")}
-      </p>
-      <Link to="/" className="fill mt-6 inline-block rounded-full px-6 py-2 font-medium">
-        {t("notFound.home")}
-      </Link>
+    <section className="band deep lost">
+      <div className="flap big" role="img" aria-label="404">
+        {["4", "0", "4"].map((ch, i) => (
+          <span key={i} aria-hidden="true" style={{ animationDelay: `${i * 0.15}s` }}>{ch}</span>
+        ))}
+      </div>
+      <h1>{t("notFound.title")}</h1>
+      <p>{t("notFound.text")}</p>
+      <Link to="/" className="btn-lg primary">{t("notFound.home")}</Link>
     </section>
   );
 }

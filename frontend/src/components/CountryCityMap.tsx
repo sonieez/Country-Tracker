@@ -18,7 +18,7 @@ function pinIcon(color: string) {
     iconAnchor: [8, 8],
   });
 }
-const COLORS = { visited: '#e11d48', wishlist: '#f59e0b', picked: '#3b82f6' };
+const COLORS = { visited: '#A31D46', wishlist: '#7B4FA0', picked: '#C9A96E' };
 
 // Xəritəni ölkənin sərhədinə yaxınlaşdırır
 function FitCountry({ feature }: { feature: any }) {
@@ -205,7 +205,7 @@ export default function CountryCityMap({ code }: { code: string }) {
 
   return (
     <section className="mt-8">
-      <h2 className="text-xl font-bold mb-2">{t('cities.title')}</h2>
+      <div className="hd"><h2>{t('cities.title')}</h2></div>
       <p className="text-sm opacity-70 mb-3">
         {t('cities.hint')}
       </p>
@@ -244,7 +244,7 @@ export default function CountryCityMap({ code }: { code: string }) {
               <GeoJSON
                 key={code}
                 data={feature}
-                style={() => ({ color: '#e11d48', weight: 2, fillOpacity: 0.05 })}
+                style={() => ({ color: '#A31D46', weight: 2, fillOpacity: 0.05 })}
               />
               <FitCountry feature={feature} />
             </>

@@ -17,19 +17,27 @@ export default function SignInModal({ open, onClose, onSignIn }: SignInModalProp
       onClick={onClose}
     >
       <div
-        className="box w-full max-w-sm p-8 text-center"
+        className="signin"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="signin-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="mb-2 text-2xl font-bold">{t('signin.title')}</h2>
-        <p className="mb-6 opacity-70">
-          {t('signin.text')}
-        </p>
-        <button className="fill w-full" onClick={onSignIn}>
-          {t('signin.google')}
-        </button>
-        <button className="mt-3 w-full opacity-70" onClick={onClose}>
-          {t('signin.later')}
-        </button>
+        <div className="signin-cover" aria-hidden="true">
+          <span>StampZ</span>
+          <img src="/stampz-logo-artistic-dark.svg" alt="" width={96} height={96} />
+          <small>{t('home.coverLabel')}</small>
+        </div>
+        <div className="signin-body">
+          <h2 id="signin-title" className="text-2xl">{t('signin.title')}</h2>
+          <p className="opacity-70">{t('signin.text')}</p>
+          <button className="fill w-full" onClick={onSignIn}>
+            {t('signin.google')}
+          </button>
+          <button className="w-full" onClick={onClose}>
+            {t('signin.later')}
+          </button>
+        </div>
       </div>
     </div>
   )

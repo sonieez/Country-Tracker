@@ -14,8 +14,8 @@ export default defineConfig({
         description: "Stamp the countries you've visited",
         start_url: "/",
         display: "standalone",
-        background_color: "#FFF3EE",
-        theme_color: "#FFF3EE",
+        background_color: "#101A38",
+        theme_color: "#101A38",
         icons: [
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },

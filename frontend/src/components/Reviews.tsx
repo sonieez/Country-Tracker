@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
@@ -143,14 +144,14 @@ export default function Reviews({ code, onReviewsChanged }: { code: string; onRe
         : data.reviews.map((review) => (
             <section className="box rv" key={review.userId}>
               <div className="row">
-                <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <Link className="rv-who" to={review.userId === user?.id ? "/profile" : `/users/${review.userId}`}>
                   {review.user.profilePicture ? (
-                    <img className="av" src={review.user.profilePicture} alt="" />
+                    <img className="av" src={review.user.profilePicture} alt="" referrerPolicy="no-referrer" />
                   ) : (
                     <span className="av" />
                   )}
                   <b>{review.user.displayName ?? t('reviews.anonymous')}</b>
-                </span>
+                </Link>
                 <RatingDots value={review.rating} />
               </div>
               {review.text && <p>{review.text}</p>}
