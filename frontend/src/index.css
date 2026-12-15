@@ -457,7 +457,7 @@
   .pz .tabs button.on { height: 52px; background: var(--paper); color: var(--head); }
 
   /* sağ səhifə: sabit hündürlük, içəridə scroll */
-  .pz .pbody { height: 640px; box-sizing: border-box; overflow-y: auto; padding: 26px 32px; background: var(--paper); animation: open .9s ease-out both; transform-origin: left; }
+  .pz .pbody { height: 640px; box-sizing: border-box; overflow-y: auto; padding: 26px 32px; background: var(--paper); animation: open .6s ease-out both; transform-origin: left; }
   .pz .pbody .hd { margin: 0 0 6px; }
 
   /* stamp grid */
@@ -626,7 +626,7 @@
     .pz { grid-template-columns: 1fr; }
     .pz-wrap { overflow-x: clip; }
     .pz-open > div { border-radius: 20px; }
-    .pz-open .front { border-left: 0; border-bottom: 14px solid rgba(0,0,0,.28); }
+    .pz-open .front { border-left: 0; border-top: 14px solid rgba(0,0,0,.28); }
     .pz-open .back { transform: rotateX(180deg); }
     .pz .lp { margin: 10px 10px 0; border-radius: 10px; padding: 16px; }
     .pz .who { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
