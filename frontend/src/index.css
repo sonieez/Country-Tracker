@@ -414,7 +414,14 @@
   .ghost { border: 1.5px dashed var(--muted); border-radius: 12px; background: var(--soft); opacity: .45; min-height: 64px; }
 
   /* ---------- Passport (profile) ---------- */
-  .pz { margin-top: 36px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); background: var(--cover, var(--cherry)); border-radius: 20px; overflow: hidden; box-shadow: 0 40px 60px -36px #000; transition: background .4s; }
+  .pz-wrap { position: relative; margin-top: 36px; perspective: 2400px; }
+  /* bağlı pasportun üzlüyü (PassportOpening) */
+  .pz-open { position: absolute; z-index: 5; transform-style: preserve-3d; cursor: pointer; }
+  .pz-open > div { position: absolute; inset: 0; box-sizing: border-box; border-radius: 4px 20px 20px 4px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .pz-open .front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; background: var(--cover); color: var(--cover-ink); border-left: 14px solid rgba(0,0,0,.28); font: 700 44px 'Playfair Display', serif; box-shadow: 0 40px 60px -36px #000; }
+  .pz-open .front small { font: 700 24px 'Barlow Condensed', sans-serif; letter-spacing: 8px; }
+  .pz-open .back { background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), var(--cover); transform: rotateY(180deg); }
+  .pz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); background: var(--cover, var(--cherry)); border-radius: 20px; overflow: hidden; box-shadow: 0 40px 60px -36px #000; transition: background .4s; }
   .pz .lp { margin: 16px 0 16px 16px; padding: 28px 30px; min-width: 0; background: var(--paper); border-radius: 10px 2px 2px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
   .pz .rp { min-width: 0; display: flex; flex-direction: column; }
   .pz .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--gold); font: 700 21px 'Playfair Display', serif; color: var(--stamp); }
@@ -617,6 +624,10 @@
 
   @media (max-width: 820px) {
     .pz { grid-template-columns: 1fr; }
+    .pz-wrap { overflow-x: clip; }
+    .pz-open > div { border-radius: 20px; }
+    .pz-open .front { border-left: 0; border-bottom: 14px solid rgba(0,0,0,.28); }
+    .pz-open .back { transform: rotateX(180deg); }
     .pz .lp { margin: 10px 10px 0; border-radius: 10px; padding: 16px; }
     .pz .who { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
     .pz .photo { width: 84px; height: 106px; font-size: 36px; }

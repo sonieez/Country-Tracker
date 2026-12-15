@@ -1,0 +1,84 @@
+import { useLayoutEffect, useRef, useState } from "react";
+
+// Profil açılanda pasport bağlı görünür, sonra üzlüyü açılır.
+// Masaüstündə kitab kimi yana, telefonda (səhifələr alt-alta olduğu üçün) aşağı açılır.
+export default function PassportOpening({ label }: { label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // hərəkəti azaltmaq istəyənlər üçün animasiya yoxdur
+  const [done, setDone] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  useLayoutEffect(() => {
+    const cover = ref.current;
+    const wrap = cover?.parentElement;
+    const book = wrap?.querySelector<HTMLElement>(".pz");
+    const rightPage = book?.querySelector<HTMLElement>(".rp");
+    if (done || !cover || !wrap || !book || !rightPage) return;
+
+    const vertical = window.matchMedia("(max-width: 820px)").matches;
+    const width = book.offsetWidth;
+    const height = book.offsetHeight;
+    // qatlanma xətti: telefonda yuxarı səhifənin altı, masaüstündə sağ səhifənin solu
+    const fold = vertical ? rightPage.offsetTop : rightPage.offsetLeft;
+
+    Object.assign(
+      cover.style,
+      vertical
+        ? { left: "0px", top: "0px", width: `${width}px`, height: `${fold}px`, transformOrigin: "50% 100%" }
+        : { left: `${fold}px`, top: "0px", width: `${width - fold}px`, height: `${height}px`, transformOrigin: "0% 50%" },
+    );
+    wrap.style.perspectiveOrigin = vertical ? `50% ${fold}px` : `${fold}px 50%`;
+
+    const timing: KeyframeAnimationOptions = { duration: 1200, delay: 550, easing: "cubic-bezier(.6,0,.3,1)", fill: "backwards" };
+
+    // üzlük o biri səhifənin ölçüsünə düşür
+    const turn = cover.animate(
+      vertical
+        ? [{ transform: "rotateX(0deg) scaleY(1)" }, { transform: `rotateX(-180deg) scaleY(${(height - fold) / fold})` }]
+        : [{ transform: "rotateY(0deg) scaleX(1)" }, { transform: `rotateY(-180deg) scaleX(${fold / (width - fold)})` }],
+      { ...timing, fill: "both" },
+    );
+
+    // ikinci səhifə üzlük yarı yolu keçənə qədər gizlidir
+    const closed = vertical
+      ? `inset(0px 0px ${height - fold}px 0px round 20px)`
+      : `inset(0px 0px 0px ${fold}px round 4px 20px 20px 4px)`;
+    const open = "inset(0px 0px 0px 0px round 20px 20px 20px 20px)";
+    const reveal = book.animate(
+      [
+        { clipPath: closed, offset: 0 },
+        { clipPath: closed, offset: 0.5 },
+        { clipPath: open, offset: 0.5 },
+        { clipPath: open, offset: 1 },
+      ],
+      timing,
+    );
+
+    // masaüstündə bağlı pasport ortada dayanır, açıldıqca yerinə keçir
+    const shift = vertical
+      ? null
+      : wrap.animate([{ transform: `translateX(${-fold / 2}px)` }, { transform: "translateX(0px)" }], timing);
+
+    // şəffaflıq üzlərə verilir: valideynə verilsə, brauzer 3D-ni yastılaşdırır
+    const fades = Array.from(cover.children, (face) =>
+      face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 1750, fill: "forwards" }),
+    );
+    fades[0].finished.then(() => setDone(true)).catch(() => {});
+
+    return () => [turn, reveal, shift, ...fades].forEach((a) => a?.cancel());
+  }, [done]);
+
+  if (done) return null;
+
+  return (
+    <div className="pz-open" ref={ref} aria-hidden="true" onClick={() => setDone(true)}>
+      <div className="front">
+        <span>StampZ</span>
+        <svg width="120" height="120" viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M4 40a36 36 0 1 0 72 0a36 36 0 1 0-72 0M24 40a16 36 0 1 0 32 0a16 36 0 1 0-32 0M4 40H76M10 22H70M10 58H70M40 4V76" />
+        </svg>
+        <small>{label}</small>
+      </div>
+      <div className="back" />
+    </div>
+  );
+}
