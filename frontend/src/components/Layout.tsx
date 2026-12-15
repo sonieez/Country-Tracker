@@ -40,7 +40,7 @@ export default function Layout() {
         <Link to="/" className="logo">
           {/* panel hər iki mövzuda tünddür, ona görə açıq rəngli loqo */}
           <img
-            src="/stampz-logo-artistic-dark.svg"
+            src="/stampz-logo.svg"
             alt=""
             width={46}
             height={46}
@@ -102,7 +102,7 @@ export default function Layout() {
       <footer>
         <div className="foot">
         <span className="brand">
-          <img src="/stampz-logo-artistic-dark.svg" alt="" width={40} height={40} />
+          <img src="/stampz-logo.svg" alt="" width={40} height={40} />
           StampZ
         </span>
         <span>{t('footer.tagline')}, 2026</span>
