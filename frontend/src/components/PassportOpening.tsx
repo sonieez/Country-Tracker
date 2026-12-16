@@ -40,20 +40,18 @@ export default function PassportOpening({ label }: { label: string }) {
       { ...timing, fill: "both" },
     );
 
-    // ikinci səhifə üzlük yarı yolu keçənə qədər gizlidir
+    // məlumat səhifəsi (sol/yuxarı) üzlük tam açılana qədər gizli qalır,
+    // sonra üzlüyün solması ilə birlikdə yumşaq görünür
     const closed = vertical
       ? `inset(${fold}px 0px 0px 0px round 20px)`
       : `inset(0px 0px 0px ${fold}px round 4px 20px 20px 4px)`;
-    const open = "inset(0px 0px 0px 0px round 20px 20px 20px 20px)";
-    const reveal = book.animate(
-      [
-        { clipPath: closed, offset: 0 },
-        { clipPath: closed, offset: 0.5 },
-        { clipPath: open, offset: 0.5 },
-        { clipPath: open, offset: 1 },
-      ],
-      timing,
-    );
+    const reveal = book.animate([{ clipPath: closed }, { clipPath: closed }], timing);
+    const infoPage = book.querySelector<HTMLElement>(".lp");
+    const infoIn = infoPage?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 200,
+      delay: DELAY + DURATION,
+      fill: "backwards",
+    });
 
     // bağlı pasport yuxarıda/ortada dayanır, açıldıqca yerinə sürüşür (telefonda aşağı)
     const shift = wrap.animate(
@@ -69,7 +67,7 @@ export default function PassportOpening({ label }: { label: string }) {
     );
     fades[0].finished.then(() => setDone(true)).catch(() => {});
 
-    return () => [turn, reveal, shift, ...fades].forEach((a) => a.cancel());
+    return () => [turn, reveal, shift, infoIn, ...fades].forEach((a) => a?.cancel());
   }, [done]);
 
   if (done) return null;
