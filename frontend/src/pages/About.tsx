@@ -16,7 +16,7 @@ export default function About() {
     <>
       <section className="band page-head text-center">
         <img
-          src="/stampz-logo-artistic-dark.svg"
+          src="/stampz-logo.svg"
           alt=""
           width={96}
           height={96}

@@ -21,13 +21,15 @@ export default function Home() {
   const { t } = useTranslation();
   const { user, loading, openSignIn } = useAuth();
   const [countries, setCountries] = useState<Country[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [cover, setCover] = useState<Cover>(COVERS[0]);
 
   useEffect(() => {
     let oldRequest = false;
     api("/countries")
       .then((data) => { if (!oldRequest) setCountries(data); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (!oldRequest) setLoaded(true); });
     return () => { oldRequest = true; };
   }, []);
 
@@ -53,7 +55,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Reveal><DeparturesBoard countries={countries} /></Reveal>
+      <Reveal><DeparturesBoard countries={countries} loaded={loaded} /></Reveal>
 
       <Reveal><PopularCountries countries={countries} /></Reveal>
 

@@ -10,6 +10,7 @@ import PersonRow from "./PersonRow";
 import ReviewCard from "./ReviewCard";
 import AddCountryPicker from "./AddCountryPicker";
 import InkStamp from "./InkStamp";
+import PassportOpening from "./PassportOpening";
 import { getCover } from "../lib/cover";
 
 export type PassportReview = {
@@ -161,7 +162,9 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
   const mrz2 = (passportNo + "<STZ<" + visited.length + "<250").padEnd(44, "<").slice(0, 44);
 
   return (
-    <section className="pz" style={{ "--cover": cover.color, "--cover-ink": cover.ink } as CSSProperties}>
+    <div className="pz-wrap" style={{ "--cover": cover.color, "--cover-ink": cover.ink } as CSSProperties}>
+    <PassportOpening label={t("passport.top")} />
+    <section className="pz">
         <div className="lp">
           <div className="top"><span>StampZ</span><span>{t("passport.top")}</span></div>
           <div className="who">
@@ -317,5 +320,6 @@ export default function PassportView({ data, isOwn, actions, lists }: Props) {
           </div>
         </div>
     </section>
+    </div>
   );
 }

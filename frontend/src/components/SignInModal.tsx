@@ -25,7 +25,7 @@ export default function SignInModal({ open, onClose, onSignIn }: SignInModalProp
       >
         <div className="signin-cover" aria-hidden="true">
           <span>StampZ</span>
-          <img src="/stampz-logo-artistic-dark.svg" alt="" width={96} height={96} />
+          <img src="/stampz-logo.svg" alt="" width={96} height={96} />
           <small>{t('home.coverLabel')}</small>
         </div>
         <div className="signin-body">

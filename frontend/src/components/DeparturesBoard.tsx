@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Country } from "../types";
-import { CAPITALS } from "../lib/capitals";
+import { CAPITALS, NAMES_EN } from "../lib/capitals";
 import { useInView } from "../lib/useInView";
 import SplitFlap from "./SplitFlap";
 import { formatRating } from "../lib/format";
@@ -14,7 +14,7 @@ const ROWS = [
   { code: "AZ", short: "AZE" },
 ];
 
-export default function DeparturesBoard({ countries }: { countries: Country[] }) {
+export default function DeparturesBoard({ countries, loaded }: { countries: Country[]; loaded: boolean }) {
   const { t, i18n } = useTranslation();
   const cn = useCountryName();
   const lang = i18n.language.startsWith("az") ? "az" : "en";
@@ -33,9 +33,10 @@ export default function DeparturesBoard({ countries }: { countries: Country[] })
         </div>
         {ROWS.map((row, i) => {
           const country = countries.find((c) => c.code === row.code);
-          const name = upper(cn(row.code, country?.name ?? row.code));
+          const name = upper(cn(row.code, country?.name ?? NAMES_EN[row.code]));
           const delay = 200 + i * 250;
-          const rating = country && country.average !== null ? formatRating(country.average) : country ? "–" : "";
+          // reytinq yalnız məlumat gələndən sonra çevrilir (gələnə qədər xanalar boş qalır)
+          const rating = country && country.average !== null ? formatRating(country.average) : loaded ? "–" : "";
           return (
             <Link key={row.code} className="board-row" to={`/countries/${row.code}`}>
               <SplitFlap word={row.short} length={3} color="#C9A96E" run={run} delay={delay} />
